@@ -85,7 +85,10 @@ raw audit) is at **/ops**.
 
 ### Option C - Vercel (how the live demo is hosted)
 `vercel.json` builds `frontend/dist` for the CDN and serves the API from one Python function
-(`api/index.py`, SQLite under `/tmp`, rebuilt from the Data_Pack on each cold start).
+(`api/index.py`, SQLite under `/tmp`, built from the Data_Pack when an instance starts). Requests can land
+on different instances, so `api/index.py` sets `SCENARIO_SYNC=1`: the UI sends the scenarios it has applied
+(`X-Scenario-State`), and whichever instance answers rebuilds that state from the data files. Scenarios
+therefore stay until *Back to normal baseline* is pressed. Case actions are still kept per instance.
 ```bash
 vercel link
 vercel env add STADIA_API_KEY production

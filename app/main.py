@@ -11,6 +11,7 @@ import time
 from urllib.parse import urlsplit
 
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Mount, Route
@@ -427,7 +428,14 @@ class Observe(BaseHTTPMiddleware):
             resp = err("cross-origin write rejected", 403)
             resp.headers["X-Policy-Version"] = config.POLICY_VERSION
             return resp
+        # scenario replay is an admin action: when ADMIN_TOKEN is set, only a caller holding it may sync
+        sync = (config.SCENARIO_SYNC and route.startswith("/api/")
+                and (not config.ADMIN_TOKEN or request.headers.get("x-admin-token") == config.ADMIN_TOKEN))
         try:
+            wanted = request.headers.get("x-scenario-state")
+            if sync and wanted:
+                ids = [] if wanted.strip() == "-" else [s.strip().upper() for s in wanted.split(",") if s.strip()]
+                await run_in_threadpool(ENGINE.sync_scenarios, ids[:20])
             resp = await call_next(request)
         except Exception as e:
             log("api", "unhandled error", level=40, path=route, error=str(e))
@@ -438,6 +446,8 @@ class Observe(BaseHTTPMiddleware):
             metrics.HTTP_LATENCY.observe(dt, route=route)
         resp.headers["X-Policy-Version"] = config.POLICY_VERSION
         resp.headers["X-Response-Ms"] = f"{dt * 1000:.1f}"
+        if sync:
+            resp.headers["X-Scenario-State"] = ",".join(ENGINE.applied) or "-"
         return resp
 
 

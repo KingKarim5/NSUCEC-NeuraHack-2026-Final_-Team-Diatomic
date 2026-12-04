@@ -452,6 +452,23 @@ class Engine:
                                                                          for r in results],
                 "skipped_files": skipped, "rank_changes": diff, "as_of": snap["as_of"]}
 
+    def sync_scenarios(self, desired):
+        """Bring this instance to baseline + `desired` (scenario ids in the order they were applied).
+
+        Used when several stateless instances serve one demo (Vercel): the browser says which scenarios
+        it has applied and any instance rebuilds that state from the data files. Applies only what is
+        missing when the current state is a prefix of `desired`, otherwise resets and replays."""
+        desired = [s for s in desired if s in SCENARIOS]
+        with self.lock:
+            if desired == self.applied:
+                return False
+            if desired[:len(self.applied)] != self.applied:
+                self.bootstrap(reset=True)
+            for sid in desired[len(self.applied):]:
+                self.apply_scenario(sid)
+            log("engine", "scenario state synced", applied=self.applied)
+            return True
+
     def case_action(self, case_id, body):
         with self.lock:
             snap = self.snapshot or self.compute()

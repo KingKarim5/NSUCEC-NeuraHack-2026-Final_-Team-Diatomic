@@ -27,6 +27,9 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 # (UI "Back to normal baseline" / POST /api/admin/reset, which reads the Data_Pack CSV files again).
 # An empty database is always built from the Data_Pack. 1 = rebuild from the Data_Pack on every start.
 RESET_ON_START = os.getenv("RESET_ON_START", "0") == "1"
+# 1 = follow the X-Scenario-State header the UI sends (baseline + applied scenarios), rebuilding that
+# state on whichever instance answers. For hosts that run several stateless instances (Vercel).
+SCENARIO_SYNC = os.getenv("SCENARIO_SYNC", "0") == "1"
 # Optional token protecting admin endpoints (reset, faults, scenario apply). Empty = open (local demo).
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
 HISTORY_SEED = int(os.getenv("HISTORY_SEED", "2026"))

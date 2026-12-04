@@ -10,6 +10,9 @@ import sys
 
 os.environ.setdefault("DB_PATH", "/tmp/nrw/nrw.db")
 os.environ.setdefault("LOG_DIR", "/tmp/nrw/logs")
+# Requests can land on different instances; the UI sends which scenarios it has applied and each
+# instance rebuilds that state from the Data_Pack, so scenarios stay until the reset button is pressed.
+os.environ.setdefault("SCENARIO_SYNC", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.main import app  # noqa: E402,F401
