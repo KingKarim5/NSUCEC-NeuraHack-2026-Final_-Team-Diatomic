@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NRW Command - Leak Prioritization</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%277%27 fill=%27%233e9bf5%27/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◉</span> NRW Command <small>Water Loss &amp; Leak Prioritization</small></div>
+  <div class="hdr-info">
+    <span>Data as of <b id="asof">-</b> <small id="asofLocal"></small></span>
+    <span class="pill" id="ingestPill">ingest -</span>
+    <span class="muted" id="policy"></span>
+  </div>
+  <div class="actor">
+    Acting as <input id="actorName" value="Coordinator Rahim" maxlength="60">
+    <select id="actorRole">
+      <option value="coordinator">Control-room coordinator</option>
+      <option value="crew_lead">Crew / leak detection lead</option>
+      <option value="nrw_analyst">NRW analyst</option>
+    </select>
+  </div>
+</header>
+<div id="banners"></div>
+<nav>
+  <button data-tab="queue" class="active">Queue &amp; Map</button>
+  <button data-tab="cases">Cases &amp; Audit</button>
+  <button data-tab="ingest">Ingest &amp; Scenarios</button>
+  <button data-tab="system">System &amp; Resilience</button>
+</nav>
+
+<main>
+  <section id="tab-queue" class="tab active">
+    <div class="split">
+      <div class="left">
+        <div class="panel">
+          <h2>Investigation queue <small id="queueMeta"></small></h2>
+          <table class="queue">
+            <thead><tr><th>#</th><th>DMA</th><th>Priority</th><th>Confidence</th><th style="min-width:80px">Factors <small>T H R I</small></th><th>Pattern</th><th>Next step / crew</th><th>Case</th></tr></thead>
+            <tbody id="queueBody"></tbody>
+          </table>
+          <div class="legend">T temporal/NRW · H hydraulic/stress · R citizen reports · I impact. Bar = score, opacity = role confidence. <b>⚑</b> review required (no auto-dispatch).</div>
+        </div>
+        <div class="panel">
+          <h2>Ward map <small>(2 of 8 DMAs have polygons; others shown at centroid)</small></h2>
+          <svg id="map" viewBox="0 0 600 380"></svg>
+          <div class="legend"><span class="dot hi"></span>high priority <span class="dot mid"></span>medium <span class="dot lo"></span>low · dashed ring = degraded feed · ■ critical site · • geo-located report</div>
+        </div>
+        <div class="panel">
+          <h2>Crew availability <small>(dispatch suggestions only - a human assigns)</small></h2>
+          <table class="small" id="crewTable"></table>
+        </div>
+      </div>
+      <div class="right panel" id="detail"><p class="muted">Select a DMA in the queue or map.</p></div>
+    </div>
+  </section>
+
+  <section id="tab-cases" class="tab">
+    <div class="panel">
+      <h2>Cases <small><a href="/api/audit/export.csv">export full audit (CSV)</a></small></h2>
+      <table class="small" id="casesTable"></table>
+    </div>
+    <div class="panel"><h2>Audit trail (latest first)</h2><table class="small" id="auditTable"></table></div>
+  </section>
+
+  <section id="tab-ingest" class="tab">
+    <div class="panel">
+      <h2>Scenario replay <small>(files from Data_Pack/scenarios)</small></h2>
+      <div id="scenarioCards" class="cards"></div>
+      <div class="row">
+        <button class="btn" onclick="applyScenario('BC')">Replay B + C together</button>
+        <button class="btn warn" onclick="resetAll()">Reset to baseline</button>
+      </div>
+      <div id="scenarioResult"></div>
+    </div>
+    <div class="panel">
+      <h2>Upload a file</h2>
+      <div class="row">
+        <select id="upEntity">
+          <option>dma_metrics</option><option>citizen_reports</option><option>work_orders</option>
+          <option>pressure_events</option><option>pressure_feed_status</option><option>work_order_update</option>
+        </select>
+        <input type="file" id="upFile" accept=".csv,.json">
+        <button class="btn" onclick="upload()">Ingest</button>
+      </div>
+      <pre id="upResult" class="out"></pre>
+    </div>
+    <div class="panel"><h2>Rejected rows (validated against Data_Pack/schemas)</h2><table class="small" id="rejTable"></table></div>
+  </section>
+
+  <section id="tab-system" class="tab">
+    <div class="grid2">
+      <div class="panel"><h2>Readiness</h2><pre id="ready" class="out"></pre></div>
+      <div class="panel">
+        <h2>Resilience demo - inject faults</h2>
+        <div id="faultBox"></div>
+        <p class="muted">Role down → fusion uses remaining roles and surfaces the gap · fusion down → fallback rule ranker + manual review · db down → cached snapshot, read-only UI.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>Intelligence roles</h2><table class="small" id="roleTable"></table></div>
+      <div class="panel"><h2>Metrics summary <small><a href="/metrics" target="_blank">/metrics</a></small></h2><pre id="metricsBox" class="out"></pre></div>
+    </div>
+    <div class="panel"><h2>Event log (ingest · fusion · scenario)</h2><table class="small" id="eventTable"></table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
