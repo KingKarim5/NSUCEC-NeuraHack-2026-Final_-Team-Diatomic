@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Segoe UI, Arial, sans-serif" font-size="13" xmlns:c2pa="http://c2pa.org/manifest">
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <text x="20" y="30" font-size="18" font-weight="600" fill="#0f172a">NRW Command - ingest → roles → fusion → app → monitoring</text>
+
+  <!-- ingest -->
+  <rect x="20" y="60" width="210" height="400" rx="10" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="125" y="84" text-anchor="middle" font-weight="600" fill="#1d4ed8">1 · Ingest (schema-validated)</text>
+  <g font-size="12" fill="#0f172a">
+    <text x="36" y="112">dma_master · dma_metrics</text>
+    <text x="36" y="132">citizen_reports (BN/EN/Banglish)</text>
+    <text x="36" y="152">work_orders · pressure_events</text>
+    <text x="36" y="172">critical_sites · crews · gazetteer</text>
+    <text x="36" y="192">pressure_feed_status (C)</text>
+    <text x="36" y="212">work_order_update (E)</text>
+    <text x="36" y="244" fill="#1d4ed8">CSV coercion → jsonschema</text>
+    <text x="36" y="262" fill="#1d4ed8">+ timestamp + DMA ref checks</text>
+    <text x="36" y="290" fill="#b91c1c">invalid → rejections table + log</text>
+    <text x="36" y="322" fill="#0f172a">Synthetic 42-day history</text>
+    <text x="36" y="340" fill="#64748b">(labelled, originals immutable)</text>
+    <text x="36" y="372">Entry: API · CLI · UI upload</text>
+    <text x="36" y="390">Scenario replay A-E, "BC"</text>
+    <text x="36" y="430" fill="#64748b">SQLite (WAL) + retry</text>
+  </g>
+
+  <!-- roles -->
+  <rect x="270" y="60" width="300" height="400" rx="10" fill="#f5f3ff" stroke="#8b5cf6"/>
+  <text x="420" y="84" text-anchor="middle" font-weight="600" fill="#6d28d9">2 · Intelligence roles</text>
+  <g>
+    <rect x="285" y="98" width="270" height="78" rx="6" fill="#fff" stroke="#c4b5fd"/>
+    <text x="295" y="117" font-weight="600">R1 Temporal / NRW anomaly</text>
+    <text x="295" y="135" font-size="11.5">robust-z vs own 28d baseline, CUSUM drift,</text>
+    <text x="295" y="151" font-size="11.5">IsolationForest rarity; leak / billing artifact /</text>
+    <text x="295" y="167" font-size="11.5">demand-surge classifiers</text>
+    <rect x="285" y="184" width="270" height="70" rx="6" fill="#fff" stroke="#c4b5fd"/>
+    <text x="295" y="203" font-weight="600">R2 Hydraulic / stress</text>
+    <text x="295" y="221" font-size="11.5">pressure depth + recency, pressure-vs-demand,</text>
+    <text x="295" y="237" font-size="11.5">WO age + SLA; feed status → confidence / freeze</text>
+    <rect x="285" y="262" width="270" height="86" rx="6" fill="#fff" stroke="#c4b5fd"/>
+    <text x="295" y="281" font-weight="600">R3 Citizen reports NLP</text>
+    <text x="295" y="299" font-size="11.5">script + Banglish detection, intent lexicon,</text>
+    <text x="295" y="315" font-size="11.5">gazetteer → DMA, char TF-IDF dedup + repost</text>
+    <text x="295" y="331" font-size="11.5">collapse → independent corroboration</text>
+    <rect x="285" y="356" width="270" height="70" rx="6" fill="#fff" stroke="#c4b5fd"/>
+    <text x="295" y="375" font-weight="600">R4 Impact ranker (MCDA)</text>
+    <text x="295" y="393" font-size="11.5">critical sites ≤400 m, population, excess</text>
+    <text x="295" y="409" font-size="11.5">loss volume, SLA urgency</text>
+    <text x="420" y="448" text-anchor="middle" font-size="11.5" fill="#6d28d9">each role: score · confidence · evidence · caveats</text>
+  </g>
+
+  <!-- fusion -->
+  <rect x="610" y="60" width="250" height="400" rx="10" fill="#fff7ed" stroke="#f97316"/>
+  <text x="735" y="84" text-anchor="middle" font-weight="600" fill="#c2410c">3 · Fusion policy layer</text>
+  <g font-size="12" fill="#0f172a">
+    <text x="624" y="110">confidence-weighted evidence</text>
+    <text x="624" y="128">priority = 72% evidence + 28% impact</text>
+    <text x="624" y="156" font-weight="600">P1 reports vs SCADA → verify-first</text>
+    <text x="624" y="176" font-weight="600">P2 billing artifact → DMA review</text>
+    <text x="624" y="196" font-weight="600">P3 stale/offline → degraded, cap</text>
+    <text x="624" y="216" font-weight="600">P4 multi-cause narrative</text>
+    <text x="624" y="236" font-weight="600">P5 corroboration bonus</text>
+    <text x="624" y="256" font-weight="600">P6 role missing → fuse rest</text>
+    <text x="624" y="276" font-weight="600">P7 review gate (no auto-dispatch)</text>
+    <text x="624" y="306">→ rank · confidence · review_required</text>
+    <text x="624" y="324">→ next safe step · alternatives</text>
+    <text x="624" y="342">→ EN card + বাংলা alert (templated)</text>
+    <rect x="624" y="360" width="222" height="40" rx="6" fill="#fee2e2" stroke="#ef4444"/>
+    <text x="634" y="384" font-size="11.5">fusion down → fallback rule ranker</text>
+    <text x="624" y="428">Crew optimizer: capacity-</text>
+    <text x="624" y="444">constrained suggestions only</text>
+  </g>
+
+  <!-- app -->
+  <rect x="900" y="60" width="280" height="250" rx="10" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="1040" y="84" text-anchor="middle" font-weight="600" fill="#047857">4 · Operator app + cases</text>
+  <g font-size="12" fill="#0f172a">
+    <text x="916" y="110">Ranked queue with factor bars</text>
+    <text x="916" y="130">Ward map (polygons + centroids)</text>
+    <text x="916" y="150">Evidence · conflicts · alternatives</text>
+    <text x="916" y="170">Night-flow chart (real vs generated)</text>
+    <text x="916" y="196" font-weight="600">Case workflow (human-owned)</text>
+    <text x="916" y="214">new → assigned → acknowledged →</text>
+    <text x="916" y="230">in_progress → resolved → closed</text>
+    <text x="916" y="246">escalate · false_positive · audit trail</text>
+    <text x="916" y="270">Roles: coordinator · crew lead · analyst</text>
+    <text x="916" y="290">Starlette API · CLI · audit CSV export</text>
+  </g>
+
+  <!-- monitoring -->
+  <rect x="900" y="330" width="280" height="130" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="1040" y="354" text-anchor="middle" font-weight="600" fill="#334155">5 · Observe &amp; resilience</text>
+  <g font-size="12" fill="#0f172a">
+    <text x="916" y="378">/health · /ready · /metrics (Prometheus)</text>
+    <text x="916" y="396">JSON logs, PII redacted · event log</text>
+    <text x="916" y="414">Grafana dashboard (profile)</text>
+    <text x="916" y="432">Fault switches: role / fusion / db</text>
+    <text x="916" y="450">DB down → cached read-only snapshot</text>
+  </g>
+
+  <line x1="230" y1="260" x2="268" y2="260" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="570" y1="260" x2="608" y2="260" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="860" y1="185" x2="898" y2="185" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="860" y1="395" x2="898" y2="395" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M1040 310 L1040 328" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M1000 470 C 1000 530, 125 530, 125 462" fill="none" stroke="#94a3b8" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="560" y="535" text-anchor="middle" font-size="11.5" fill="#64748b">human actions (assign / close) and field updates (WO closure) feed back as audited events → rank refresh</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3OTEwZDBmYi02NjliLTRmZTAtYmY4Yy1mZDNjMGY5ZTU1ZDIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAA6KPSLrTAWmvwsmjKDieIAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowMjM5MTFmZS1lMDE3LTQ0MDUtYjk4MS02ZDkzZTVkYjIwZDNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoTksHaJ5wbWpjnz/rf+evvgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggg4Aa5biSDv+LxM0+xRL2oRVMIoB+eWZ4lPH0dic4ltakZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaC2+fJe4Gn2OwWlYgfCzasUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMELr1IKKgJXPZoMoC332qYNpiqZyBVqgAKpDthA5+VFZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GR2jZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjc5MTBkMGZiLTY2OWItNGZlMC1iZjhjLWZkM2MwZjllNTVkMi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjJiY2ZhOWRiLTM4NDYtNGE4Ni04OWZiLWFjMDZhNTBkY2Y3YXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCDgBrluJIO/4vEzT7FEvahFUwigH55ZniU8fR2JziW1qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggcxzT75yxlRdDW5Paih+nBYj1IcACIn95+Wk5ZivjysSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggvUZvy62SYC3QeGFDwGgITy6reMxmdJBYPjMIEXJDPJd0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFNKo9KHVEIcdD/08amrAdTJOJYMD26jGZui+/B7UkNqLAMGJ3xdmV8swVx20SVlJEZ87gA2N5g/mRKlwm+OXXs=</c2pa:manifest></metadata></svg>
