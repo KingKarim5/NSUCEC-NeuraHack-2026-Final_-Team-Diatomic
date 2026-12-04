@@ -1,0 +1,11 @@
+# never upload secrets or local state
+.env
+.env.*
+!.env.example
+data/
+logs/
+.venv/
+.pytest_cache/
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/
