@@ -1,0 +1,8 @@
+# Python 3.10 - 3.13. CPU only.
+starlette>=0.37,<2
+uvicorn>=0.29,<1
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+jsonschema>=4.20,<5
+pytest>=8,<10
+httpx>=0.27,<1          # test client for tests/test_api.py

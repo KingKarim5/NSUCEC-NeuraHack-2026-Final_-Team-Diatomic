@@ -1,0 +1,125 @@
+{
+  "generated_at": "2026-12-04T08:50:53Z",
+  "results": [
+    {
+      "url": "http://127.0.0.1:8023/api/queue",
+      "concurrency": 10,
+      "requests": 1000,
+      "duration_s": 1.77,
+      "throughput_rps": 563.9,
+      "errors": 0,
+      "error_rate": 0.0,
+      "status_codes": {
+        "200": 1000
+      },
+      "latency_ms": {
+        "mean": 17.6,
+        "p50": 14.3,
+        "p90": 32.7,
+        "p95": 38.0,
+        "p99": 69.1,
+        "max": 102.7
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8023/api/queue",
+      "concurrency": 25,
+      "requests": 2000,
+      "duration_s": 3.16,
+      "throughput_rps": 632.1,
+      "errors": 0,
+      "error_rate": 0.0,
+      "status_codes": {
+        "200": 2000
+      },
+      "latency_ms": {
+        "mean": 39.1,
+        "p50": 35.0,
+        "p90": 56.8,
+        "p95": 69.7,
+        "p99": 88.1,
+        "max": 101.3
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8023/api/queue",
+      "concurrency": 50,
+      "requests": 2000,
+      "duration_s": 3.57,
+      "throughput_rps": 561.0,
+      "errors": 0,
+      "error_rate": 0.0,
+      "status_codes": {
+        "200": 2000
+      },
+      "latency_ms": {
+        "mean": 87.8,
+        "p50": 68.6,
+        "p90": 160.5,
+        "p95": 187.8,
+        "p99": 216.4,
+        "max": 222.6
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8023/api/dma/DMA-GUL-014",
+      "concurrency": 25,
+      "requests": 1000,
+      "duration_s": 5.32,
+      "throughput_rps": 187.9,
+      "errors": 0,
+      "error_rate": 0.0,
+      "status_codes": {
+        "200": 1000
+      },
+      "latency_ms": {
+        "mean": 131.9,
+        "p50": 114.9,
+        "p90": 236.4,
+        "p95": 277.6,
+        "p99": 369.8,
+        "max": 429.0
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8023/api/queue?fresh=1",
+      "concurrency": 10,
+      "requests": 200,
+      "duration_s": 38.14,
+      "throughput_rps": 5.2,
+      "errors": 0,
+      "error_rate": 0.0,
+      "status_codes": {
+        "200": 200
+      },
+      "latency_ms": {
+        "mean": 1870.2,
+        "p50": 1858.0,
+        "p90": 2148.0,
+        "p95": 2194.2,
+        "p99": 2310.7,
+        "max": 2427.8
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8023/health",
+      "concurrency": 50,
+      "requests": 2000,
+      "duration_s": 5.27,
+      "throughput_rps": 379.6,
+      "errors": 0,
+      "error_rate": 0.0,
+      "status_codes": {
+        "200": 2000
+      },
+      "latency_ms": {
+        "mean": 129.2,
+        "p50": 128.0,
+        "p90": 205.3,
+        "p95": 219.2,
+        "p99": 254.7,
+        "max": 265.3
+      }
+    }
+  ]
+}

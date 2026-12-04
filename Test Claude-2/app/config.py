@@ -1,0 +1,35 @@
+"""Runtime configuration. Everything comes from environment variables; no secrets in code."""
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+DATA_PACK_DIR = Path(os.getenv("DATA_PACK_DIR", BASE_DIR / "Data_Pack"))
+DB_PATH = os.getenv("DB_PATH", str(BASE_DIR / "data" / "nrw.db"))
+LOG_DIR = Path(os.getenv("LOG_DIR", BASE_DIR / "logs"))
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+# Rebuild the database from Data_Pack on every start (keeps demos reproducible).
+RESET_ON_START = os.getenv("RESET_ON_START", "1") == "1"
+# Optional token protecting admin endpoints (reset, faults, scenario apply). Empty = open (local demo).
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
+HISTORY_SEED = int(os.getenv("HISTORY_SEED", "2026"))
+HISTORY_DAYS = int(os.getenv("HISTORY_DAYS", "42"))
+MAX_BODY_BYTES = int(os.getenv("MAX_BODY_BYTES", str(2 * 1024 * 1024)))
+
+APP_VERSION = "1.2.0"
+POLICY_VERSION = "fusion-policy-1.5.0"
+MODEL_VERSIONS = {
+    "temporal": "temporal-nrw-1.4 (robust-z + CUSUM + IsolationForest + demand-adjusted night-flow regression)",
+    "hydraulic": "hydraulic-stress-1.2 (pressure/demand rules + WO ageing + recent repairs)",
+    "reports": "reports-nlp-2.0 (lexicon+negation ensembled with TF-IDF/LR intent model; phonetic cross-script "
+               "dedup; fuzzy phonetic gazetteer)",
+    "intent_model": "intent-tfidf-lr-1.0 (concept + phonetic-skeleton TF-IDF, one-vs-rest logistic regression, "
+                    "weakly supervised on pack-specific templates)",
+    "impact": "impact-mcda-1.1 (multi-criteria impact score; NLP-resolved report locations)",
+    "diagnosis": "diagnosis-bayes-1.1 (differential diagnosis, reliability-tempered evidence, expected-utility step)",
+    "dispatch": "crew-assign-2.0 (optimal assignment, Hungarian algorithm, capacity + skill + zone constraints)",
+}
+
+# Confidence thresholds used by the policy and the UI
+REVIEW_THRESHOLD = 0.60
+HIGH_CONF = 0.75

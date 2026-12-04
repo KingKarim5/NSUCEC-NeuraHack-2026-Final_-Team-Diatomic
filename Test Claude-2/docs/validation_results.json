@@ -1,0 +1,396 @@
+{
+  "ground_truth": [
+    {
+      "dma_id": "DMA-GUL-014",
+      "ts": "2025-12-01T00:00:00Z",
+      "tag": "physical_leak_onset",
+      "predicted": "leak",
+      "correct": true,
+      "nf_pct": 0.1774,
+      "score": 0.935
+    },
+    {
+      "dma_id": "DMA-DHN-003",
+      "ts": "2025-11-30T00:00:00Z",
+      "tag": "billing_batch_artifact",
+      "predicted": "billing_artifact",
+      "correct": true,
+      "nf_pct": 0.002,
+      "score": 0.03
+    },
+    {
+      "dma_id": "DMA-MDP-007",
+      "ts": "2025-11-29T00:00:00Z",
+      "tag": "heat_demand_surge",
+      "predicted": "demand",
+      "correct": true,
+      "nf_pct": 0.0212,
+      "score": 0.108
+    },
+    {
+      "dma_id": "DMA-MDP-007",
+      "ts": "2025-11-30T00:00:00Z",
+      "tag": "physical_leak_onset",
+      "predicted": "leak+demand",
+      "correct": true,
+      "nf_pct": 0.5312,
+      "score": 0.998
+    },
+    {
+      "dma_id": "DMA-MDP-007",
+      "ts": "2025-12-01T00:00:00Z",
+      "tag": "physical_leak_onset",
+      "predicted": "leak+demand",
+      "correct": true,
+      "nf_pct": 0.5705,
+      "score": 0.998
+    }
+  ],
+  "holdout": [
+    {
+      "dma_id": "DMA-BRD-005",
+      "tag": "physical_leak_onset",
+      "predicted": "leak",
+      "score": 0.998,
+      "nf_pct": 0.6765,
+      "correct": true
+    },
+    {
+      "dma_id": "DMA-UTT-011",
+      "tag": "ok",
+      "predicted": "normal",
+      "score": 0.078,
+      "nf_pct": -0.0089,
+      "correct": true
+    }
+  ],
+  "injection": {
+    "trials_per_class": 60,
+    "confusion": {
+      "leak": {
+        "leak": 59,
+        "billing_artifact": 0,
+        "demand": 0,
+        "normal": 1,
+        "leak+demand": 0
+      },
+      "billing_artifact": {
+        "leak": 0,
+        "billing_artifact": 60,
+        "demand": 0,
+        "normal": 0,
+        "leak+demand": 0
+      },
+      "demand": {
+        "leak": 0,
+        "billing_artifact": 0,
+        "demand": 58,
+        "normal": 2,
+        "leak+demand": 0
+      },
+      "normal": {
+        "leak": 0,
+        "billing_artifact": 0,
+        "demand": 0,
+        "normal": 60,
+        "leak+demand": 0
+      }
+    },
+    "per_class": {
+      "leak": {
+        "recall": 0.983,
+        "precision": 1.0,
+        "tp": 59,
+        "fn": 1,
+        "fp": 0
+      },
+      "billing_artifact": {
+        "recall": 1.0,
+        "precision": 1.0,
+        "tp": 60,
+        "fn": 0,
+        "fp": 0
+      },
+      "demand": {
+        "recall": 0.967,
+        "precision": 1.0,
+        "tp": 58,
+        "fn": 2,
+        "fp": 0
+      },
+      "normal": {
+        "recall": 1.0,
+        "precision": 0.952,
+        "tp": 60,
+        "fn": 0,
+        "fp": 3
+      }
+    },
+    "leak_recall_by_uplift": {
+      "<5%": {
+        "n": 6,
+        "recall": 0.83
+      },
+      "5-10%": {
+        "n": 7,
+        "recall": 1.0
+      },
+      "10-20%": {
+        "n": 19,
+        "recall": 1.0
+      },
+      ">20%": {
+        "n": 28,
+        "recall": 1.0
+      }
+    }
+  },
+  "nlp": {
+    "scenario_b_raw_reports": 10,
+    "scenario_b_independent_clusters": 3,
+    "dedup_ratio": 3.33,
+    "fusion_mode": "verification_first",
+    "confidence": 0.55,
+    "review_required": true,
+    "language_detection": {
+      "Mirpur 10 e shower e pani kom": "banglish",
+      "Low pressure near Beribadh WASA line": "en",
+      "বেড়িবাধে পানি আসে না পুরো রাত": "bn",
+      "Dhanmondi road e matro trickle": "banglish"
+    },
+    "ambiguous_mirpur": {
+      "resolved_dma": null,
+      "flag": [
+        "area word 'mirpur' spans DMA-MDP-007, DMA-MDP-019"
+      ]
+    },
+    "intent": {
+      "ধানমন্ডি ২৭ জলাবদ্ধতা না পানি নেই": [
+        "no_water"
+      ],
+      "চাপ একদম কম": [
+        "low_pressure"
+      ],
+      "WASA line dry Dhanmondi 27": [
+        "no_water"
+      ]
+    }
+  },
+  "nlp_models": {
+    "intent_challenge_n": 38,
+    "intent_exact_match_lexicon": 0.553,
+    "intent_exact_match_ensemble": 0.974,
+    "intent_f1_lexicon": {
+      "billing": 0.0,
+      "leak": 0.83,
+      "low_pressure": 0.88,
+      "no_water": 0.62,
+      "quality": 0.67,
+      "vague": 1.0,
+      "waterlogging": 0.5
+    },
+    "intent_f1_ensemble": {
+      "billing": 1.0,
+      "leak": 1.0,
+      "low_pressure": 0.94,
+      "no_water": 1.0,
+      "quality": 1.0,
+      "vague": 1.0,
+      "waterlogging": 1.0
+    },
+    "intent_errors": [
+      {
+        "text": "pani ashe kintu chap ekdom nai",
+        "gold": [
+          "low_pressure"
+        ],
+        "predicted": [],
+        "p": {
+          "low_pressure": 0.499
+        }
+      }
+    ],
+    "landmark_challenge_n": 15,
+    "landmark_exact_gazetteer": 4,
+    "landmark_fuzzy_gazetteer": 15,
+    "dedup_pairs_correct": "3/3",
+    "model_train_s": 0.301,
+    "model_predict_ms_for_challenge_set": 17.5,
+    "training_docs": 822
+  },
+  "diagnosis_scenarios": [
+    {
+      "scenario": "base",
+      "dma_id": "DMA-GUL-014",
+      "top": "leak",
+      "top_p": 0.94,
+      "runner_up": "normal",
+      "certainty": 0.85,
+      "decision_best": "acoustic",
+      "policy_step": "acoustic",
+      "agrees_with_policy": true,
+      "acceptable": [
+        "leak"
+      ],
+      "correct": true
+    },
+    {
+      "scenario": "A",
+      "dma_id": "DMA-JTR-002",
+      "top": "billing_artifact",
+      "top_p": 0.8,
+      "runner_up": "normal",
+      "certainty": 0.69,
+      "decision_best": "artifact_review",
+      "policy_step": "artifact_review",
+      "agrees_with_policy": true,
+      "acceptable": [
+        "billing_artifact"
+      ],
+      "correct": true
+    },
+    {
+      "scenario": "B",
+      "dma_id": "DMA-DHN-003",
+      "top": "normal",
+      "top_p": 0.43,
+      "runner_up": "supply_interruption",
+      "certainty": 0.34,
+      "decision_best": "verify_reports",
+      "policy_step": "verify_reports",
+      "agrees_with_policy": true,
+      "acceptable": [
+        "normal",
+        "rumor",
+        "supply_interruption"
+      ],
+      "correct": true
+    },
+    {
+      "scenario": "C",
+      "dma_id": "DMA-GUL-014",
+      "top": "leak",
+      "top_p": 0.69,
+      "runner_up": "normal",
+      "certainty": 0.5,
+      "decision_best": "acoustic",
+      "policy_step": "degraded_leak",
+      "agrees_with_policy": true,
+      "acceptable": [
+        "leak"
+      ],
+      "correct": true
+    },
+    {
+      "scenario": "D",
+      "dma_id": "DMA-MDP-007",
+      "top": "leak",
+      "top_p": 0.46,
+      "runner_up": "demand_surge",
+      "certainty": 0.43,
+      "decision_best": "acoustic",
+      "policy_step": "acoustic",
+      "agrees_with_policy": true,
+      "acceptable": [
+        "leak"
+      ],
+      "correct": true
+    },
+    {
+      "scenario": "E",
+      "dma_id": "DMA-GUL-014",
+      "top": "normal",
+      "top_p": 0.63,
+      "runner_up": "supply_interruption",
+      "certainty": 0.37,
+      "decision_best": "verify_reports",
+      "policy_step": "monitor",
+      "agrees_with_policy": false,
+      "acceptable": [
+        "normal"
+      ],
+      "correct": true
+    }
+  ],
+  "diagnosis_injection": {
+    "trials_per_class": 25,
+    "control_dmas": [
+      "DMA-JTR-002",
+      "DMA-MDP-019",
+      "DMA-DHN-003",
+      "DMA-UTT-011",
+      "DMA-BRD-005",
+      "DMA-MOT-012"
+    ],
+    "top1_accuracy": {
+      "normal": 1.0,
+      "leak": 1.0,
+      "billing_artifact": 1.0,
+      "demand": 0.8
+    },
+    "top1_accuracy_overall": 0.95,
+    "brier_multiclass": 0.199,
+    "brier_prior_only": 1.183,
+    "reliability": [
+      {
+        "top_p": "0.00-0.50",
+        "n": 1,
+        "mean_top_p": 0.48,
+        "accuracy": 1.0
+      },
+      {
+        "top_p": "0.50-0.70",
+        "n": 40,
+        "mean_top_p": 0.57,
+        "accuracy": 0.88
+      },
+      {
+        "top_p": "0.70-0.85",
+        "n": 34,
+        "mean_top_p": 0.78,
+        "accuracy": 1.0
+      },
+      {
+        "top_p": "0.85-1.00",
+        "n": 25,
+        "mean_top_p": 0.9,
+        "accuracy": 1.0
+      }
+    ],
+    "confusion": {
+      "normal": {
+        "normal": 25
+      },
+      "leak": {
+        "leak": 25
+      },
+      "billing_artifact": {
+        "billing_artifact": 25
+      },
+      "demand": {
+        "normal": 5,
+        "demand_surge": 20
+      }
+    },
+    "leak_top1_by_uplift": {
+      "<10%": {
+        "n": 2,
+        "acc": 1.0
+      },
+      ">=10%": {
+        "n": 23,
+        "acc": 1.0
+      }
+    },
+    "demand_top1_by_rise": {
+      "<10%": {
+        "n": 10,
+        "acc": 0.5
+      },
+      ">=10%": {
+        "n": 15,
+        "acc": 1.0
+      }
+    }
+  }
+}
