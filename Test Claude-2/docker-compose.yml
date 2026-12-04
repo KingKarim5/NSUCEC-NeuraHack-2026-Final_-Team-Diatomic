@@ -3,7 +3,7 @@
 services:
   api:
     build: .
-    image: nrw-command:1.1.0
+    image: nrw-command:1.2.0
     ports: ["8000:8000"]
     environment:
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}

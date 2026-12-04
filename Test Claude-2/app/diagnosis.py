@@ -150,82 +150,83 @@ def _evidence(T, H, R):
         z = tf.get("z_night_flow_adj", tf.get("z_night_flow", 0)) or 0
         if z >= 1.5:
             ev.append(("nf_unexplained", clip((z - 1.5) / 3.5), f_T,
-                       f"Night flow {tf['night_flow_pct']:+.0%} vs baseline; {tf.get('nf_unexplained_pct', 0):+.0%} "
-                       f"not explained by demand (z={z:.1f})"))
+                       f"Overnight flow is {tf['night_flow_pct']:+.0%} above normal, and {tf.get('nf_unexplained_pct', 0):+.0%} "
+                       f"of it is not explained by higher water use"))
         elif z < 1.0:
-            ev.append(("nf_flat", 1.0, f_T, f"Night flow within its normal range (z={z:.1f})"))
+            ev.append(("nf_flat", 1.0, f_T, "Overnight flow is within its normal range"))
         if tf.get("has_inflow", True):
             za = tf.get("z_apparent_loss") or 0
             if (tf.get("apparent_loss_excess") or 0) > 0 and za >= 1.5 and not tf.get("billing_artifact"):
                 ev.append(("al_widening", clip((za - 1.5) / 3.5), f_T,
-                           f"Apparent loss {tf['apparent_loss_excess']:+.0f} kL/day above baseline (z={za:.1f})"))
+                           f"{tf['apparent_loss_excess']:.0f} kL/day more water goes in than is billed, compared with normal"))
             elif za < 1.0 and not tf.get("billing_artifact"):
-                ev.append(("al_flat", 1.0, f_T, "Apparent loss (inflow - metered) within normal range"))
+                ev.append(("al_flat", 1.0, f_T, "Water sent in and water billed are in their usual balance"))
         if tf.get("billing_artifact"):
             ev.append(("billing_signature", 1.0, f_T,
-                       f"Consumption {tf.get('consumption_pct', 0):+.0%} while inflow {tf.get('inflow_pct', 0):+.1%} "
-                       "(negative apparent loss)"))
+                       f"Billed use jumped {tf.get('consumption_pct', 0):+.0%} while water sent in stayed flat "
+                       f"({tf.get('inflow_pct', 0):+.1%}) - more billed than supplied"))
         if "billing_batch" in (tf.get("flags") or []):
-            ev.append(("billing_flag", 1.0, 1.0, "Row flagged billing_batch by the source system"))
+            ev.append(("billing_flag", 1.0, 1.0, "The billing system marked this reading as part of a billing batch"))
         if tf.get("demand_surge"):
             # strength grows with the size of the rise: +5 % (detector threshold) -> 0.5, +10 % or more -> 1.0
             ev.append(("demand_rise", clip((tf.get("consumption_pct") or 0) / 0.10, 0.5, 1.0), f_T,
-                       f"Consumption {tf['consumption_pct']:+.0%} and inflow "
-                                                f"{tf['inflow_pct']:+.0%} rose together"))
+                       f"Water use {tf['consumption_pct']:+.0%} and water sent in "
+                                                f"{tf['inflow_pct']:+.0%} rose together (e.g. heat)"))
         elif (tf.get("consumption_pct") or 0) < 0.02 and not tf.get("billing_artifact"):
-            ev.append(("demand_flat", 1.0, f_T, f"Consumption flat ({tf.get('consumption_pct', 0):+.1%})"))
+            ev.append(("demand_flat", 1.0, f_T, f"Water use is steady ({tf.get('consumption_pct', 0):+.1%})"))
         if tf.get("cusum_alarm") and (tf.get("z_night_flow") or 0) >= 1.5:
-            ev.append(("cusum_drift", 1.0, f_T, f"CUSUM drift alarm since {(tf.get('drift_onset') or '')[:10]}"))
+            ev.append(("cusum_drift", 1.0, f_T, f"Overnight flow has been creeping up steadily since {(tf.get('drift_onset') or '')[:10]}"))
         r = tf.get("iforest_rarity")
         if r is not None and r >= 0.9:
-            ev.append(("iforest_rare", clip((r - 0.9) / 0.1), f_T, f"IsolationForest: rarer than {r:.0%} of baseline days"))
+            ev.append(("iforest_rare", clip((r - 0.9) / 0.1), f_T, f"Today's pattern is more unusual than {r:.0%} of normal days"))
         if tf.get("stale"):
-            ev.append(("metrics_stale", 1.0, 1.0, f"Metrics flagged {'|'.join(tf['stale'].get('flags', []))}"))
+            ev.append(("metrics_stale", 1.0, 1.0, f"Latest meter readings are flagged as {' / '.join(tf['stale'].get('flags', []))}"))
         if tf.get("late_hours"):
-            ev.append(("metrics_late", 1.0, 1.0, f"Latest metrics {tf['late_hours']:.0f} h old"))
+            ev.append(("metrics_late", 1.0, 1.0, f"No new meter reading for {tf['late_hours']:.0f} hours"))
 
     if hf:
         p = hf.get("pressure_score") or 0
         dr = hf.get("demand_ratio")
         if p >= 0.2:
             key = "pressure_dip_demand" if dr is not None and dr > 1.05 else "pressure_dip"
-            ev.append((key, clip((p - 0.2) / 0.6), f_H, f"Pressure event score {p:.2f}" +
-                       (f" during demand {dr - 1:+.0%}" if dr is not None else "")))
+            ev.append((key, clip((p - 0.2) / 0.6), f_H, ("A pressure drop was recorded" if p >= 0.5 else "A small pressure dip was recorded") +
+                       (f" while water use was {dr - 1:+.0%} vs normal" if dr is not None else "")))
         elif hf.get("feed_status") == "live" and p < 0.1:
-            ev.append(("pressure_normal", 1.0, f_H, "Pressure sensor live, no recent pressure event"))
+            ev.append(("pressure_normal", 1.0, f_H, "Pressure sensor is live and shows no pressure drop"))
         if hf.get("feed_status") == "stale":
-            ev.append(("feed_stale", 1.0, 1.0, "Pressure feed stale"))
+            ev.append(("feed_stale", 1.0, 1.0, "Pressure sensor data is delayed (stale)"))
         elif hf.get("feed_status") == "offline":
-            ev.append(("feed_offline", 1.0, 1.0, "Pressure feed offline"))
+            ev.append(("feed_offline", 1.0, 1.0, "Pressure sensor is offline"))
         for w in hf.get("recent_repairs") or []:
             repaired = any(k in (w.get("resolution_code") or "") for k in ("repair", "fixed", "clamp", "replac"))
             ev.append(("recent_repair" if repaired else "recent_closure", 1.0, 1.0,
-                       f"{w['wo_id']} closed {w['hours_ago']:.0f} h ago ({w.get('resolution_code') or 'no code'})"))
+                       f"Work order {w['wo_id']} was closed {w['hours_ago']:.0f} h ago ({(w.get('resolution_code') or 'no result recorded').replace('_', ' ')})"))
         if (hf.get("wo_score") or 0) >= 0.2:
             ev.append(("aging_work", clip(hf["wo_score"]), f_H,
-                       f"Open work order(s) {', '.join(hf.get('open_work_orders', []))}"))
+                       f"Work order still open: {', '.join(hf.get('open_work_orders', []))}"))
 
     if R is not None:
         cw = rf.get("claim_weights") or {}
         if not rf.get("raw_count"):
-            ev.append(("reports_none", 1.0, 1.0, "No citizen reports in the window"))
+            ev.append(("reports_none", 1.0, 1.0, "No citizen has reported a problem here in the last 48 h"))
         else:
             w_sup = cw.get("no_water", 0) + cw.get("low_pressure", 0)
             if w_sup > 0:
                 ev.append(("reports_supply", min(w_sup, 3.0), f_R,
-                           f"Supply complaints: independent weight {w_sup:.2f} ({rf.get('unique_clusters')} clusters)"))
+                           f"Citizens report no water / low pressure ({rf.get('unique_clusters')} independent "
+                           f"source{'s' if rf.get('unique_clusters') != 1 else ''} after merging reposts)"))
             if cw.get("leak"):
-                ev.append(("reports_leak", min(cw["leak"], 3.0), f_R, f"Leak sightings: independent weight {cw['leak']:.2f}"))
+                ev.append(("reports_leak", min(cw["leak"], 3.0), f_R, "Citizens report seeing a leak or burst pipe"))
             if cw.get("billing"):
                 ev.append(("reports_billing", min(cw["billing"] / 0.5, 1.0), f_R, "Citizens complain about the bill"))
             ns = rf.get("non_social_channels", 0)
             if ns:
                 ev.append(("independent_channels", min(ns / 2, 1.0), f_R,
-                           f"{ns} non-social channel(s) report it independently"))
+                           f"Reported through {ns} channel{'s' if ns != 1 else ''} other than social media"))
             viral, share = rf.get("viral_ratio", 0) or 0, rf.get("social_share", 0) or 0
             if viral >= 2 and share >= 0.5:
                 ev.append(("viral_repetition", clip((viral - 1) / 4) * share, f_R,
-                           f"x{viral:.1f} repetition, {share:.0%} social-only weight"))
+                           f"The same post was repeated about {viral:.0f} times; {share:.0%} of the weight is social media only"))
     return ev
 
 

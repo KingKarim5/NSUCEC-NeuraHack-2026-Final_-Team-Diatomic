@@ -1,0 +1,126 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { api } from "./api";
+import { makeT } from "./i18n";
+
+const Ctx = createContext(null);
+const POLL_MS = 5000;
+
+function loadOperator() {
+  try {
+    return JSON.parse(localStorage.getItem("nrw.operator")) || null;
+  } catch {
+    return null;
+  }
+}
+
+// One live store: the queue is polled (cheap - the server caches it per snapshot); when the snapshot
+// changes the overview, map and cases are refreshed and rank changes become notifications.
+export function DataProvider({ children }) {
+  const [queue, setQueue] = useState(null);
+  const [overview, setOverview] = useState(null);
+  const [mapData, setMapData] = useState(null);
+  const [cases, setCases] = useState([]);
+  const [uiConfig, setUiConfig] = useState(null);
+  const [error, setError] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const [operator, setOperatorState] = useState(loadOperator);
+  const [lang, setLang] = useState(() => localStorage.getItem("nrw.lang") || "en");
+  const lastGen = useRef(null);
+  const lastRanks = useRef(null);
+
+  const toast = useCallback((t) => {
+    const id = Math.random().toString(36).slice(2);
+    setToasts((x) => [...x.slice(-3), { id, ...t }]);
+    setTimeout(() => setToasts((x) => x.filter((y) => y.id !== id)), t.ttl || 6000);
+  }, []);
+
+  const refreshSide = useCallback(async () => {
+    const [o, m, c] = await Promise.allSettled([api("/api/overview"), api("/api/map"), api("/api/cases")]);
+    if (o.status === "fulfilled") setOverview(o.value);
+    if (m.status === "fulfilled") setMapData(m.value);
+    if (c.status === "fulfilled") setCases(Array.isArray(c.value) ? c.value : []);
+  }, []);
+
+  const poll = useCallback(async () => {
+    try {
+      const q = await api("/api/queue");
+      setError(null);
+      const gen = `${q.generated_at}|${q.as_of}`;
+      if (gen !== lastGen.current) {
+        const prev = lastRanks.current;
+        const ranks = Object.fromEntries(q.items.map((i) => [i.dma_id, i.rank]));
+        if (prev) {
+          const moved = q.items.filter((i) => prev[i.dma_id] && prev[i.dma_id] !== i.rank && i.rank <= 5);
+          moved.slice(0, 3).forEach((i) =>
+            toast({
+              kind: prev[i.dma_id] > i.rank ? "up" : "down",
+              title: `${i.name} ${prev[i.dma_id] > i.rank ? "moved up" : "moved down"} to #${i.rank}`,
+              body: i.headline,
+              href: `#/area/${i.dma_id}`,
+            }));
+        }
+        lastRanks.current = ranks;
+        lastGen.current = gen;
+        setQueue(q);
+        refreshSide();
+      } else {
+        setQueue((old) => (old && old.read_only === q.read_only && old.fallback === q.fallback ? old : q));
+      }
+    } catch (e) {
+      setError(e.message || "Connection lost");
+    }
+  }, [refreshSide, toast]);
+
+  useEffect(() => {
+    api("/api/config").then(setUiConfig).catch(() => setUiConfig({ map: { style_url: null } }));
+    poll();
+    const t = setInterval(poll, POLL_MS);
+    return () => clearInterval(t);
+  }, [poll]);
+
+  const setOperator = useCallback((op) => {
+    localStorage.setItem("nrw.operator", JSON.stringify(op));
+    setOperatorState(op);
+  }, []);
+  const switchLang = useCallback((l) => {
+    localStorage.setItem("nrw.lang", l);
+    setLang(l);
+  }, []);
+  useEffect(() => { document.documentElement.lang = lang === "bn" ? "bn" : "en"; }, [lang]);
+
+  const value = useMemo(() => {
+    const areas = Object.fromEntries((overview?.areas || []).map((a) => [a.dma_id, a]));
+    return {
+      queue, overview, areas, mapData, cases, uiConfig, error, toasts, operator, lang,
+      t: makeT(lang), setOperator, switchLang, toast, refresh: () => { lastGen.current = null; return poll(); },
+      dismissToast: (id) => setToasts((x) => x.filter((y) => y.id !== id)),
+    };
+  }, [queue, overview, mapData, cases, uiConfig, error, toasts, operator, lang, setOperator, switchLang, toast, poll]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export const useData = () => useContext(Ctx);
+
+// minimal hash router: #/  #/map  #/triage  #/area/DMA-X  #/cases  #/crews  #/voices
+export function useRoute() {
+  const parse = () => {
+    const h = window.location.hash.replace(/^#\/?/, "");
+    const [page, ...rest] = h.split("/");
+    return { page: page || "command", param: rest.join("/") || null };
+  };
+  const [route, setRoute] = useState(parse);
+  useEffect(() => {
+    const on = () => {
+      setRoute(parse());
+      document.getElementById("main-scroll")?.scrollTo({ top: 0 });
+    };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return route;
+}
+
+export const go = (path) => {
+  window.location.hash = path;
+};

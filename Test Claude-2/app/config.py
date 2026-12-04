@@ -4,6 +4,21 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def _load_dotenv(path):
+    """Minimal .env loader (KEY=VALUE lines). Real environment variables always win."""
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    except OSError:
+        pass
+
+
+_load_dotenv(BASE_DIR / ".env")
+
 DATA_PACK_DIR = Path(os.getenv("DATA_PACK_DIR", BASE_DIR / "Data_Pack"))
 DB_PATH = os.getenv("DB_PATH", str(BASE_DIR / "data" / "nrw.db"))
 LOG_DIR = Path(os.getenv("LOG_DIR", BASE_DIR / "logs"))
@@ -15,8 +30,13 @@ ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
 HISTORY_SEED = int(os.getenv("HISTORY_SEED", "2026"))
 HISTORY_DAYS = int(os.getenv("HISTORY_DAYS", "42"))
 MAX_BODY_BYTES = int(os.getenv("MAX_BODY_BYTES", str(2 * 1024 * 1024)))
+# Basemap for the operator UI (Stadia Maps). The key is sent to the browser - restrict it to your
+# domains in the Stadia dashboard. Empty key still works on localhost.
+STADIA_API_KEY = os.getenv("STADIA_API_KEY", "")
+MAP_STYLE = os.getenv("MAP_STYLE", "alidade_smooth_dark")
+FRONTEND_DIST = Path(os.getenv("FRONTEND_DIST", BASE_DIR / "frontend" / "dist"))
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "2.0.0"
 POLICY_VERSION = "fusion-policy-1.5.0"
 MODEL_VERSIONS = {
     "temporal": "temporal-nrw-1.4 (robust-z + CUSUM + IsolationForest + demand-adjusted night-flow regression)",

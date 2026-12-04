@@ -120,6 +120,63 @@ def map_data(request):
     return J(ENGINE.map_data())
 
 
+def ui_config(request):
+    """Runtime settings for the operator UI (so no key is baked into the frontend build)."""
+    style = config.MAP_STYLE
+    return J({"map": {"provider": "stadia", "style": style,
+                      "style_url": f"https://tiles.stadiamaps.com/styles/{style}.json",
+                      "api_key": config.STADIA_API_KEY}})
+
+
+_OVERVIEW_CACHE = {}
+
+
+def overview(request):
+    """Compact per-area summary for the command dashboard: one call instead of one per area."""
+    try:
+        snap, cached = ENGINE.queue()
+    except DBUnavailable as e:
+        return err(f"database unavailable and no cached snapshot: {e}", 503)
+    key = (id(snap), snap.get("generated_at"))
+    body = _OVERVIEW_CACHE.get(key)
+    if body is None:
+        try:
+            rows = ENGINE.db.query("SELECT dma_id, ts, night_flow_kl_h nf, metered_consumption_kl c, inflow_kl i "
+                                   "FROM metrics ORDER BY ts")
+        except DBUnavailable:
+            rows = []
+        series = {}
+        for r in rows:
+            series.setdefault(r["dma_id"], []).append({"ts": r["ts"], "nf": r["nf"], "c": r["c"], "i": r["i"]})
+        areas, voices = [], []
+        for it in snap["items"]:
+            ro = it.get("role_outputs") or {}
+            tf = (ro.get("temporal") or {}).get("features") or {}
+            rf = (ro.get("reports") or {}).get("features") or {}
+            imf = (ro.get("impact") or {}).get("features") or {}
+            areas.append({
+                "dma_id": it["dma_id"], "name": it["name"], "zone_code": it["zone_code"], "rank": it["rank"],
+                "night_flow_pct": tf.get("night_flow_pct"), "nf_unexplained_pct": tf.get("nf_unexplained_pct"),
+                "night_flow": tf.get("night_flow"), "night_flow_baseline": tf.get("night_flow_baseline"),
+                "reports_raw": rf.get("raw_count", 0), "reports_6h": rf.get("raw_6h", 0),
+                "reports_independent": rf.get("unique_clusters", 0), "population": imf.get("population"),
+                "near_sites": imf.get("near_sites", []), "nrw_band_kl_day": it.get("nrw_band_kl_day"),
+                "spark": [x["nf"] for x in series.get(it["dma_id"], [])[-21:]]})
+            for c in rf.get("clusters") or []:
+                m0 = (c.get("members") or [{}])[0]
+                voices.append({"dma_id": it["dma_id"], "area": it["name"], "cluster_id": c["cluster_id"],
+                               "size": c["size"], "channels": c["channels"], "intent": c["intent"],
+                               "text": c["representative"], "ts": c["last_ts"],
+                               "language": m0.get("detected_language") or m0.get("language"),
+                               "certainty": m0.get("intent_certainty")})
+        voices.sort(key=lambda v: v["ts"], reverse=True)
+        out = {"as_of": snap["as_of"], "as_of_local": snap.get("as_of_local"), "areas": areas, "voices": voices}
+        body = json.dumps(out, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+        _OVERVIEW_CACHE.clear()
+        _OVERVIEW_CACHE[key] = body
+    return Response(body, media_type="application/json")
+
+
 def status(request):
     snap = ENGINE.snapshot or {}
     try:
@@ -301,7 +358,20 @@ async def fault(request):
 
 
 def index(request):
+    """Operator UI (React build in frontend/dist); falls back to the ops console if it is not built."""
+    ui = config.FRONTEND_DIST / "index.html"
+    return FileResponse(ui if ui.exists() else STATIC / "index.html")
+
+
+def ops(request):
+    """Technical console (system status, fault injection, scenario replay, ingest, raw audit). Not linked
+    from the operator UI; used by engineers and for the resilience demo."""
     return FileResponse(STATIC / "index.html")
+
+
+def ui_file(request):
+    f = config.FRONTEND_DIST / request.path_params["name"]
+    return FileResponse(f) if f.is_file() and f.parent == config.FRONTEND_DIST else err("not found", 404)
 
 
 # ------------------------------------------------------------------ middleware
@@ -343,7 +413,8 @@ def startup():
 
 
 routes = [
-    Route("/", index), Route("/health", health), Route("/ready", ready), Route("/metrics", prom),
+    Route("/", index), Route("/ops", ops), Route("/health", health), Route("/api/config", ui_config),
+    Route("/api/overview", overview), Route("/ready", ready), Route("/metrics", prom),
     Route("/api/status", status), Route("/api/queue", queue), Route("/api/map", map_data),
     Route("/api/dma/{dma_id}", dma),
     Route("/api/cases", cases_list), Route("/api/cases", case_create, methods=["POST"]),
@@ -357,6 +428,8 @@ routes = [
     Route("/api/admin/reset", reset, methods=["POST"]),
     Route("/api/admin/faults", fault, methods=["GET", "POST"]),
     Mount("/static", StaticFiles(directory=str(STATIC)), name="static"),
+    Mount("/assets", StaticFiles(directory=str(config.FRONTEND_DIST / "assets"), check_dir=False), name="assets"),
+    Route("/{name:str}", ui_file),
 ]
 
 
