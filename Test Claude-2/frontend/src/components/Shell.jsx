@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Briefcase, ChevronRight, CircleAlert, Clock3, Languages, LayoutDashboard, ListOrdered, Map as MapIcon,
-  MessagesSquare, Search, ShieldAlert, Truck, TrendingDown, TrendingUp, UserRound, WifiOff, X,
+  MessagesSquare, Moon, Search, ShieldAlert, Sun, Truck, TrendingDown, TrendingUp, UserRound, WifiOff, X,
 } from "lucide-react";
 import { useData, go } from "../lib/store";
 import { dateTime, severity } from "../lib/format";
@@ -46,7 +46,7 @@ export function Sidebar({ page }) {
               <n.icon size={19} strokeWidth={active ? 2.2 : 1.8} />
               <span className="text-center leading-tight">{t(n.label)}</span>
               {badge > 0 && (
-                <span className="absolute right-2 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-violet-500 px-1 text-[0.58rem] text-white">{badge}</span>
+                <span className="absolute right-2 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-violet-500 px-1 text-[0.58rem] text-[#fff]">{badge}</span>
               )}
             </a>
           );
@@ -71,7 +71,7 @@ export function MobileNav({ page }) {
 }
 
 export function Topbar({ onOperator }) {
-  const { queue, t, lang, switchLang, operator, error } = useData();
+  const { queue, t, lang, switchLang, operator, error, theme, toggleTheme } = useData();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const boxRef = useRef(null);
@@ -117,7 +117,7 @@ export function Topbar({ onOperator }) {
           <div className="absolute inset-x-0 top-full mt-2 overflow-hidden rounded-xl border border-white/10 bg-ink-800/95 shadow-2xl backdrop-blur">
             {hits.map((h) => (
               <button key={h.dma_id} onMouseDown={() => { go(`/area/${h.dma_id}`); setQ(""); }} className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm hover:bg-white/5">
-                <span className="grid h-6 w-6 place-items-center rounded-md text-[0.7rem] font-bold text-ink-950" style={{ background: severity(h.priority).hex }}>{h.rank}</span>
+                <span className="grid h-6 w-6 place-items-center rounded-md text-[0.7rem] font-bold text-on-accent" style={{ background: severity(h.priority).hex }}>{h.rank}</span>
                 <span className="flex-1">{h.name}<span className="ml-2 text-xs text-fg-3">{h.dma_id}</span></span>
                 <ChevronRight size={14} className="text-fg-3" />
               </button>
@@ -136,13 +136,22 @@ export function Topbar({ onOperator }) {
         </div>
       </div>
 
+      <button
+        onClick={toggleTheme}
+        className="btn btn-ghost !px-2.5 !py-2"
+        title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+        aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+      >
+        {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
+      </button>
+
       <button onClick={() => switchLang(lang === "en" ? "bn" : "en")} className="btn btn-ghost !px-2.5 !py-2" title="English / বাংলা">
         <Languages size={15} />
         <span className={lang === "bn" ? "bn" : ""}>{lang === "en" ? "বাংলা" : "EN"}</span>
       </button>
 
       <button onClick={onOperator} className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] py-1 pl-1 pr-3 hover:bg-white/[0.06]">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 text-sm font-bold text-ink-950">
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 text-sm font-bold text-on-accent">
           {operator?.name ? operator.name.trim()[0].toUpperCase() : <UserRound size={16} />}
         </span>
         <span className="hidden text-left leading-tight sm:block">

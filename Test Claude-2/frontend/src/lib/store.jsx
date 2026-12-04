@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import { makeT } from "./i18n";
+import { applyPalette } from "./format";
 
 const Ctx = createContext(null);
 const POLL_MS = 5000;
@@ -25,6 +26,8 @@ export function DataProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const [operator, setOperatorState] = useState(loadOperator);
   const [lang, setLang] = useState(() => localStorage.getItem("nrw.lang") || "en");
+  const [theme, setTheme] = useState(() => (localStorage.getItem("nrw.theme") === "light" ? "light" : "dark"));
+  applyPalette(theme); // chart/series colours must match the theme before children render
   const lastGen = useRef(null);
   const lastRanks = useRef(null);
 
@@ -87,15 +90,26 @@ export function DataProvider({ children }) {
     setLang(l);
   }, []);
   useEffect(() => { document.documentElement.lang = lang === "bn" ? "bn" : "en"; }, [lang]);
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => {
+      const next = t === "light" ? "dark" : "light";
+      localStorage.setItem("nrw.theme", next);
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#f3f6fb" : "#050a17");
+  }, [theme]);
 
   const value = useMemo(() => {
     const areas = Object.fromEntries((overview?.areas || []).map((a) => [a.dma_id, a]));
     return {
-      queue, overview, areas, mapData, cases, uiConfig, error, toasts, operator, lang,
-      t: makeT(lang), setOperator, switchLang, toast, refresh: () => { lastGen.current = null; return poll(); },
+      queue, overview, areas, mapData, cases, uiConfig, error, toasts, operator, lang, theme,
+      t: makeT(lang), setOperator, switchLang, toggleTheme, toast, refresh: () => { lastGen.current = null; return poll(); },
       dismissToast: (id) => setToasts((x) => x.filter((y) => y.id !== id)),
     };
-  }, [queue, overview, mapData, cases, uiConfig, error, toasts, operator, lang, setOperator, switchLang, toast, poll]);
+  }, [queue, overview, mapData, cases, uiConfig, error, toasts, operator, lang, theme, setOperator, switchLang, toggleTheme, toast, poll]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

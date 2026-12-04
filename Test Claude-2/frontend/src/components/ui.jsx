@@ -24,7 +24,7 @@ export function SeverityBadge({ priority, size = "sm" }) {
   return (
     <span
       className={`chip ${size === "lg" ? "!text-[0.8rem] !px-3 !py-1" : ""}`}
-      style={{ color: "#e6edf7", borderColor: `${s.hex}66`, background: `${s.hex}22` }}
+      style={{ color: "var(--color-fg)", borderColor: `${s.hex}66`, background: `${s.hex}22` }}
     >
       <Icon size={size === "lg" ? 14 : 12} style={{ color: s.hex }} />
       {s.label}

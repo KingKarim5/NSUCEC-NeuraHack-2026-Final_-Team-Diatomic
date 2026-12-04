@@ -30,15 +30,25 @@ export const TONE = {
   green: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
 };
 
+// Categorical series palette, one set per theme (each validated against its own surface:
+// dark on #0e1526, light on #ffffff - all hard checks pass). Slots keep a FIXED order so a colour
+// follows its entity in both themes; applyPalette() swaps the values in place.
+const PALETTE = {
+  dark: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef"],
+  light: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"],
+};
+export const SERIES = [...PALETTE.dark];
+
 // causes in a FIXED categorical order (colour follows the cause, never its rank)
+const CAUSE_SLOT = { leak: 0, demand_surge: 1, supply_interruption: 2, billing_artifact: 3, rumor: 4, sensor_fault: 6 };
 export const CAUSES = {
-  leak: { label: "Pipe leak / burst", short: "Leak", color: "#338ced" },
-  demand_surge: { label: "Demand surge (heat / usage)", short: "Demand surge", color: "#e76624" },
-  supply_interruption: { label: "Local supply interruption", short: "Supply issue", color: "#00a888" },
-  billing_artifact: { label: "Billing / meter-reading error", short: "Billing error", color: "#d28e05" },
-  rumor: { label: "Repeated social posts", short: "Viral posts", color: "#e24d8b" },
-  sensor_fault: { label: "Sensor / data-feed problem", short: "Sensor issue", color: "#9887ef" },
-  normal: { label: "Nothing unusual", short: "Normal", color: "#5b6b85" },
+  leak: { label: "Pipe leak / burst", short: "Leak", color: SERIES[0] },
+  demand_surge: { label: "Demand surge (heat / usage)", short: "Demand surge", color: SERIES[1] },
+  supply_interruption: { label: "Local supply interruption", short: "Supply issue", color: SERIES[2] },
+  billing_artifact: { label: "Billing / meter-reading error", short: "Billing error", color: SERIES[3] },
+  rumor: { label: "Repeated social posts", short: "Viral posts", color: SERIES[4] },
+  sensor_fault: { label: "Sensor / data-feed problem", short: "Sensor issue", color: SERIES[6] },
+  normal: { label: "Nothing unusual", short: "Normal", color: "#7b8aa3" },
 };
 export const cause = (k) => CAUSES[k] || { label: k, short: k, color: "#5b6b85" };
 
@@ -55,7 +65,18 @@ export const ACTIONS = {
 };
 
 export const ROLE_LABEL = { temporal: "Meter data", hydraulic: "Pressure & field work", reports: "Citizen reports", impact: "Who is affected" };
-export const ROLE_COLOR = { temporal: "#338ced", hydraulic: "#00a888", reports: "#e24d8b", impact: "#d28e05" };
+const ROLE_SLOT = { temporal: 0, hydraulic: 2, reports: 4, impact: 3 };
+export const ROLE_COLOR = { temporal: SERIES[0], hydraulic: SERIES[2], reports: SERIES[4], impact: SERIES[3] };
+
+let activePalette = "dark";
+export function applyPalette(theme) {
+  const key = theme === "light" ? "light" : "dark";
+  if (key === activePalette) return;
+  activePalette = key;
+  PALETTE[key].forEach((c, i) => { SERIES[i] = c; });
+  for (const [k, i] of Object.entries(CAUSE_SLOT)) CAUSES[k].color = SERIES[i];
+  for (const [k, i] of Object.entries(ROLE_SLOT)) ROLE_COLOR[k] = SERIES[i];
+}
 
 export const INTENT = {
   no_water: "No water", low_pressure: "Low pressure", leak: "Leak seen", waterlogging: "Waterlogging",

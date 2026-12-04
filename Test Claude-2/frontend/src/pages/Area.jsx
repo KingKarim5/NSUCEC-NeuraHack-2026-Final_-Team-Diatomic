@@ -6,7 +6,7 @@ import {
 import { api } from "../lib/api";
 import { useData } from "../lib/store";
 import {
-  ACTIONS, CHANNEL, INTENT, LANG, ROLE_COLOR, ROLE_LABEL, cause, confidenceLabel, dateTime, num, signedPct, time,
+  ACTIONS, CHANNEL, INTENT, LANG, ROLE_COLOR, ROLE_LABEL, SERIES, cause, confidenceLabel, dateTime, num, signedPct, time,
 } from "../lib/format";
 import { BarList, LineChart } from "../components/charts";
 import { Card, Chip, Empty, Meter, ModeBadge, RingGauge, SeverityBadge, Skeleton } from "../components/ui";
@@ -276,7 +276,7 @@ function NightFlow({ d, tf }) {
       </div>
       <LineChart
         unit="kL/h"
-        series={[{ key: "nf", label: "Night flow", color: "#338ced", points: pts }]}
+        series={[{ key: "nf", label: "Night flow", color: SERIES[0], points: pts }]}
         refLine={tf.night_flow_baseline ? { y: tf.night_flow_baseline, label: `28-day normal ${num(tf.night_flow_baseline, 1)}` } : null}
         shadeUntil={firstReal ? new Date(firstReal.ts) : null}
       />
@@ -293,8 +293,8 @@ function Balance({ d }) {
       unit="kL"
       fillFirst={false}
       series={[
-        { key: "i", label: "Water sent in (inflow)", color: "#338ced", points: inflow },
-        { key: "c", label: "Water billed (metered)", color: "#e76624", points: billed },
+        { key: "i", label: "Water sent in (inflow)", color: SERIES[0], points: inflow },
+        { key: "c", label: "Water billed (metered)", color: SERIES[1], points: billed },
       ]}
       shadeUntil={firstReal ? new Date(firstReal.ts) : null}
     />

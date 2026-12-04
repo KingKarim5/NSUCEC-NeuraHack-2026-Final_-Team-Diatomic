@@ -34,6 +34,7 @@ MAX_BODY_BYTES = int(os.getenv("MAX_BODY_BYTES", str(2 * 1024 * 1024)))
 # domains in the Stadia dashboard. Empty key still works on localhost.
 STADIA_API_KEY = os.getenv("STADIA_API_KEY", "")
 MAP_STYLE = os.getenv("MAP_STYLE", "alidade_smooth_dark")
+MAP_STYLE_LIGHT = os.getenv("MAP_STYLE_LIGHT", "alidade_smooth")
 FRONTEND_DIST = Path(os.getenv("FRONTEND_DIST", BASE_DIR / "frontend" / "dist"))
 
 APP_VERSION = "2.0.0"

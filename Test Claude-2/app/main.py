@@ -122,9 +122,10 @@ def map_data(request):
 
 def ui_config(request):
     """Runtime settings for the operator UI (so no key is baked into the frontend build)."""
-    style = config.MAP_STYLE
+    style, light = config.MAP_STYLE, config.MAP_STYLE_LIGHT
     return J({"map": {"provider": "stadia", "style": style,
                       "style_url": f"https://tiles.stadiamaps.com/styles/{style}.json",
+                      "style_url_light": f"https://tiles.stadiamaps.com/styles/{light}.json",
                       "api_key": config.STADIA_API_KEY}})
 
 

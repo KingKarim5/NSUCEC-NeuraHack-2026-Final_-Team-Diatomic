@@ -2,10 +2,13 @@
 // >=8px end dots with a 2px surface ring, hairline solid grid, one y-axis per chart, legend for
 // >=2 series, crosshair + tooltip on hover, text in text tokens (never the series colour).
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { SERIES } from "../lib/format";
 
-const SURFACE = "#0e1526";
-const GRID = "rgba(148,163,184,0.10)";
-const AXIS = "#6b7a92";
+// chart chrome follows the theme through CSS variables (see index.css)
+const SURFACE = "var(--chart-surface)";
+const GRID = "var(--chart-grid)";
+const AXIS = "var(--chart-axis)";
+const REF = "var(--chart-ref)";
 
 function useWidth() {
   const ref = useRef(null);
@@ -35,7 +38,7 @@ function niceTicks(min, max, count = 4) {
 const fmtTick = (v) => (Math.abs(v) >= 10000 ? `${Math.round(v / 1000)}K` : v.toLocaleString("en-US", { maximumFractionDigits: 1 }));
 const fmtDay = (d) => d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "Asia/Dhaka" });
 
-export function Sparkline({ values, color = "#338ced", width = 120, height = 34 }) {
+export function Sparkline({ values, color = SERIES[0], width = 120, height = 34 }) {
   const v = (values || []).filter((x) => x != null);
   if (v.length < 2) return <div style={{ width, height }} />;
   const min = Math.min(...v), max = Math.max(...v);
@@ -48,7 +51,7 @@ export function Sparkline({ values, color = "#338ced", width = 120, height = 34 
     <svg width={width} height={height} aria-hidden="true">
       <path d={`${d}L${x(v.length - 1)},${height}L${x(0)},${height}Z`} fill={color} opacity="0.1" />
       <path d={d} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={x(v.length - 1)} cy={y(last)} r="4" fill={color} stroke={SURFACE} strokeWidth="2" />
+      <circle cx={x(v.length - 1)} cy={y(last)} r="4" fill={color} style={{ stroke: SURFACE }} strokeWidth="2" />
     </svg>
   );
 }
@@ -102,23 +105,23 @@ export function LineChart({ series, refLine, shadeUntil, unit = "", height = 220
       <svg width={W} height={H} onMouseMove={onMove} onMouseLeave={() => setHover(null)} className="overflow-visible">
         {shadeUntil && +shadeUntil > x0 && (
           <g>
-            <rect x={m.l} y={m.t} width={Math.max(0, sx(+shadeUntil) - m.l)} height={H - m.t - m.b} fill="rgba(148,163,184,0.05)" />
-            <text x={m.l + 6} y={m.t + 12} fill={AXIS} fontSize="10">modelled history</text>
+            <rect x={m.l} y={m.t} width={Math.max(0, sx(+shadeUntil) - m.l)} height={H - m.t - m.b} style={{ fill: "var(--chart-shade)" }} />
+            <text x={m.l + 6} y={m.t + 12} style={{ fill: AXIS }} fontSize="10">modelled history</text>
           </g>
         )}
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={m.l} x2={W - m.r} y1={sy(t)} y2={sy(t)} stroke={GRID} />
-            <text x={m.l - 8} y={sy(t) + 3.5} textAnchor="end" fill={AXIS} fontSize="10.5" className="num">{fmtTick(t)}</text>
+            <line x1={m.l} x2={W - m.r} y1={sy(t)} y2={sy(t)} style={{ stroke: GRID }} />
+            <text x={m.l - 8} y={sy(t) + 3.5} textAnchor="end" style={{ fill: AXIS }} fontSize="10.5" className="num">{fmtTick(t)}</text>
           </g>
         ))}
         {xTicks.map((d, i) => (
-          <text key={i} x={sx(+d)} y={H - 6} textAnchor={i === 0 ? "start" : i === xTicks.length - 1 ? "end" : "middle"} fill={AXIS} fontSize="10.5">{fmtDay(d)}</text>
+          <text key={i} x={sx(+d)} y={H - 6} textAnchor={i === 0 ? "start" : i === xTicks.length - 1 ? "end" : "middle"} style={{ fill: AXIS }} fontSize="10.5">{fmtDay(d)}</text>
         ))}
         {refLine && (
           <g>
-            <line x1={m.l} x2={W - m.r} y1={sy(refLine.y)} y2={sy(refLine.y)} stroke="#a3b1c6" strokeOpacity="0.55" />
-            <text x={W - m.r} y={sy(refLine.y) - 5} textAnchor="end" fill="#a3b1c6" fontSize="10.5">{refLine.label}</text>
+            <line x1={m.l} x2={W - m.r} y1={sy(refLine.y)} y2={sy(refLine.y)} style={{ stroke: REF }} strokeOpacity="0.55" />
+            <text x={W - m.r} y={sy(refLine.y) - 5} textAnchor="end" style={{ fill: REF }} fontSize="10.5">{refLine.label}</text>
           </g>
         )}
         {series.map((s, si) => {
@@ -131,16 +134,16 @@ export function LineChart({ series, refLine, shadeUntil, unit = "", height = 220
                 <path d={`${d}L${sx(+last.x)},${H - m.b}L${sx(+pts[0].x)},${H - m.b}Z`} fill={s.color} opacity="0.1" />
               )}
               <path d={d} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-              <circle cx={sx(+last.x)} cy={sy(last.y)} r="4.5" fill={s.color} stroke={SURFACE} strokeWidth="2" />
+              <circle cx={sx(+last.x)} cy={sy(last.y)} r="4.5" fill={s.color} style={{ stroke: SURFACE }} strokeWidth="2" />
             </g>
           );
         })}
         {hover && (
           <g pointerEvents="none">
-            <line x1={hover.px} x2={hover.px} y1={m.t} y2={H - m.b} stroke="#a3b1c6" strokeOpacity="0.5" />
+            <line x1={hover.px} x2={hover.px} y1={m.t} y2={H - m.b} style={{ stroke: REF }} strokeOpacity="0.5" />
             {series.map((s) => {
               const p = s.points.find((q) => +q.x === +hover.x);
-              return p ? <circle key={s.key} cx={hover.px} cy={sy(p.y)} r="4.5" fill={s.color} stroke={SURFACE} strokeWidth="2" /> : null;
+              return p ? <circle key={s.key} cx={hover.px} cy={sy(p.y)} r="4.5" fill={s.color} style={{ stroke: SURFACE }} strokeWidth="2" /> : null;
             })}
           </g>
         )}

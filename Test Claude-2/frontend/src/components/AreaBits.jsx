@@ -1,6 +1,6 @@
 import { ArrowRight, Flag, MessageSquare, Users, X } from "lucide-react";
 import { useData } from "../lib/store";
-import { ACTIONS, cause, num, severity, signedPct } from "../lib/format";
+import { ACTIONS, SERIES, cause, num, severity, signedPct } from "../lib/format";
 import { Sparkline } from "./charts";
 import { ModeBadge, SeverityBadge } from "./ui";
 
@@ -28,7 +28,7 @@ export function TriageCard({ it, active, onClick }) {
       className={`glass-hover w-full rounded-2xl border p-3.5 text-left transition ${active ? "border-cyan-400/50 bg-cyan-400/[0.06]" : "border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.04]"}`}
     >
       <div className="flex items-start gap-3">
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold text-ink-950" style={{ background: s.hex, boxShadow: `0 0 18px -4px ${s.hex}` }}>
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold text-on-accent" style={{ background: s.hex, boxShadow: `0 0 18px -4px ${s.hex}` }}>
           {it.rank}
         </div>
         <div className="min-w-0 flex-1">
@@ -54,7 +54,7 @@ export function TriageCard({ it, active, onClick }) {
             {a?.reports_raw > 0 && <span className="flex items-center gap-1"><MessageSquare size={11} />{a.reports_raw} ({a.reports_independent} indep.)</span>}
           </div>
         </div>
-        {a?.spark?.length > 1 && <Sparkline values={a.spark} color="#338ced" width={96} height={30} />}
+        {a?.spark?.length > 1 && <Sparkline values={a.spark} color={SERIES[0]} width={96} height={30} />}
       </div>
     </button>
   );

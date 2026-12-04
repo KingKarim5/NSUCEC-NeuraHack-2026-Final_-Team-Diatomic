@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Briefcase, Flag, MessageSquare, MessagesSquare, Search, Truck, Users } from "lucide-react";
 import { useData, go } from "../lib/store";
 import {
-  ACTIONS, CASE_STATUS, CHANNEL, CREW_TYPE, INTENT, LANG, ROLE_COLOR, ROLE_LABEL, ago, dateTime, humanize, severity, signedPct, time,
+  ACTIONS, CASE_STATUS, CHANNEL, CREW_TYPE, INTENT, LANG, ROLE_COLOR, ROLE_LABEL, SERIES, ago, dateTime, humanize, severity, signedPct, time,
 } from "../lib/format";
 import MapView from "../components/MapView";
 import { AreaPeek, CauseLine, TriageCard } from "../components/AreaBits";
@@ -64,7 +64,7 @@ export function Triage() {
           return (
             <button key={it.dma_id} onClick={() => go(`/area/${it.dma_id}`)} className="glass glass-hover grid w-full gap-4 p-4 text-left animate-float-in md:grid-cols-12 md:items-center">
               <div className="flex items-center gap-4 md:col-span-4">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-bold text-ink-950" style={{ background: s.hex, boxShadow: `0 0 24px -6px ${s.hex}` }}>{it.rank}</div>
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-bold text-on-accent" style={{ background: s.hex, boxShadow: `0 0 24px -6px ${s.hex}` }}>{it.rank}</div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2"><span className="truncate text-[1.02rem] font-semibold">{it.name}</span>{it.review_required && <Flag size={13} className="text-violet-300" />}</div>
                   <div className="mt-1 flex flex-wrap gap-1.5"><SeverityBadge priority={it.priority} /><ModeBadge mode={it.mode} /></div>
@@ -186,7 +186,7 @@ export function Crews() {
                   const it = queue.items.find((i) => i.dma_id === j.dma_id);
                   return (
                     <a key={j.dma_id} href={`#/area/${j.dma_id}`} className="flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-2.5 text-sm hover:bg-white/[0.05]">
-                      <span className="grid h-6 w-6 place-items-center rounded-md text-[0.7rem] font-bold text-ink-950" style={{ background: severity(it?.priority).hex }}>{j.rank}</span>
+                      <span className="grid h-6 w-6 place-items-center rounded-md text-[0.7rem] font-bold text-on-accent" style={{ background: severity(it?.priority).hex }}>{j.rank}</span>
                       <span className="flex-1 truncate">{it?.name}</span>
                       <span className="text-[0.68rem] text-fg-3">{j.status.includes("review") ? "needs review" : "awaiting approval"}</span>
                     </a>
@@ -224,7 +224,7 @@ export function Voices() {
   const counts = (key, labels) => {
     const m = {};
     v.forEach((x) => (Array.isArray(x[key]) ? x[key] : [x[key]]).forEach((k) => { if (k) m[k] = (m[k] || 0) + x.size; }));
-    return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, n], i) => ({ key: k, label: labels[k] || k, value: n, color: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef"][i % 7] }));
+    return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, n], i) => ({ key: k, label: labels[k] || k, value: n, color: SERIES[i % SERIES.length] }));
   };
   const raw = v.reduce((s, x) => s + x.size, 0);
   const intents = counts("intent", INTENT);

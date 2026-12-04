@@ -8,12 +8,17 @@ import { cause, severity } from "../lib/format";
 // MapLibre 6 loads its tile worker as a separate module; let the bundler ship it as an asset.
 setWorkerUrl(workerUrl);
 
-// Offline / blocked basemap fallback: the data layers still render on a plain dark canvas.
-const FALLBACK_STYLE = {
+// Offline / blocked basemap fallback: the data layers still render on a plain canvas.
+const fallbackStyle = (light) => ({
   version: 8,
   glyphs: "https://tiles.stadiamaps.com/fonts/{fontstack}/{range}.pbf",
   sources: {},
-  layers: [{ id: "bg", type: "background", paint: { "background-color": "#060b18" } }],
+  layers: [{ id: "bg", type: "background", paint: { "background-color": light ? "#e9eef5" : "#060b18" } }],
+});
+// colours drawn inside the WebGL canvas can't read CSS variables, so they are picked per theme
+const INK = {
+  dark: { selected: "#e6edf7", reportRing: "#050a17", site: "#f8fafc" },
+  light: { selected: "#0f172a", reportRing: "#ffffff", site: "#ffffff" },
 };
 
 function hexagon(lat, lon, meters) {
@@ -59,7 +64,9 @@ function buildGeo(mapData, queue) {
 }
 
 export default function MapView({ selected, onSelect, className = "", compact = false }) {
-  const { mapData, queue, uiConfig } = useData();
+  const { mapData, queue, uiConfig, theme } = useData();
+  const light = theme === "light";
+  const ink = INK[light ? "light" : "dark"];
   const box = useRef(null);
   const map = useRef(null);
   const markers = useRef({});
@@ -86,8 +93,11 @@ export default function MapView({ selected, onSelect, className = "", compact = 
   // ---- create the map once the runtime config (basemap URL + key) is known
   useEffect(() => {
     if (!uiConfig || map.current) return;
-    const { style_url, api_key } = uiConfig.map || {};
-    const style = style_url ? `${style_url}${api_key ? `?api_key=${encodeURIComponent(api_key)}` : ""}` : FALLBACK_STYLE;
+    const { style_url, style_url_light, api_key } = uiConfig.map || {};
+    const url = light ? style_url_light || style_url : style_url;
+    const FALLBACK_STYLE = fallbackStyle(light);
+    const style = url ? `${url}${api_key ? `?api_key=${encodeURIComponent(api_key)}` : ""}` : FALLBACK_STYLE;
+    setBasemapOk(true);
     let m;
     try {
       m = new MlMap({
@@ -118,9 +128,12 @@ export default function MapView({ selected, onSelect, className = "", compact = 
       if (geoRef.current.zones.features.length) { framed.current = true; m.resize(); fit(false); }
       growColumns(m);
     });
-    return () => { clearTimeout(failTimer); m.remove(); map.current = null; ready.current = false; };
+    return () => {
+      clearTimeout(failTimer); m.remove(); map.current = null; ready.current = false;
+      markers.current = {}; framed.current = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uiConfig]);
+  }, [uiConfig, light]);
 
   function addLayers(m) {
     const g = geoRef.current;
@@ -138,11 +151,11 @@ export default function MapView({ selected, onSelect, className = "", compact = 
     });
     m.addLayer({
       id: "zones-line", type: "line", source: "zones",
-      paint: { "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#e6edf7", ["get", "color"]], "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 3, 1.5] },
+      paint: { "line-color": ["case", ["boolean", ["feature-state", "sel"], false], ink.selected, ["get", "color"]], "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 3, 1.5] },
     });
     m.addLayer({ id: "reports-halo", type: "circle", source: "reports", paint: { "circle-radius": 11, "circle-color": "#22d3ee", "circle-opacity": 0.16, "circle-blur": 0.6 } });
-    m.addLayer({ id: "reports", type: "circle", source: "reports", paint: { "circle-radius": 4, "circle-color": "#22d3ee", "circle-stroke-color": "#050a17", "circle-stroke-width": 2 } });
-    m.addLayer({ id: "sites", type: "circle", source: "sites", paint: { "circle-radius": 5.5, "circle-color": "#f8fafc", "circle-stroke-color": ["match", ["get", "type"], "hospital", "#dc3c3d", "clinic", "#f18a59", "#a78bfa"], "circle-stroke-width": 3 } });
+    m.addLayer({ id: "reports", type: "circle", source: "reports", paint: { "circle-radius": 4, "circle-color": "#22d3ee", "circle-stroke-color": ink.reportRing, "circle-stroke-width": 2 } });
+    m.addLayer({ id: "sites", type: "circle", source: "sites", paint: { "circle-radius": 5.5, "circle-color": ink.site, "circle-stroke-color": ["match", ["get", "type"], "hospital", "#dc3c3d", "clinic", "#f18a59", "#a78bfa"], "circle-stroke-width": 3 } });
 
     const pop = new Popup({ closeButton: false, closeOnClick: false, offset: 12 });
     m.on("mousemove", "zones-3d", (e) => {
@@ -150,7 +163,7 @@ export default function MapView({ selected, onSelect, className = "", compact = 
       if (!p) return;
       m.getCanvas().style.cursor = "pointer";
       pop.setLngLat(e.lngLat).setHTML(
-        `<div style="font-weight:700;margin-bottom:2px">${p.name}</div><div style="color:#a3b1c6">#${p.rank} · priority ${Math.round(p.priority)}${p.cause ? ` · likely ${p.cause}` : ""}</div>`,
+        `<div style="font-weight:700;margin-bottom:2px">${p.name}</div><div style="color:var(--color-fg-2)">#${p.rank} · priority ${Math.round(p.priority)}${p.cause ? ` · likely ${p.cause}` : ""}</div>`,
       ).addTo(m);
     });
     m.on("mouseleave", "zones-3d", () => { m.getCanvas().style.cursor = ""; pop.remove(); });
@@ -159,7 +172,7 @@ export default function MapView({ selected, onSelect, className = "", compact = 
       m.on("mouseenter", lyr, (e) => {
         const p = e.features?.[0]?.properties;
         m.getCanvas().style.cursor = "pointer";
-        pop.setLngLat(e.lngLat).setHTML(lyr === "sites" ? `<b>${p.name}</b><div style="color:#a3b1c6;text-transform:capitalize">${p.type}</div>` : `<b>Citizen report</b><div style="color:#a3b1c6">${p.channel}</div>`).addTo(m);
+        pop.setLngLat(e.lngLat).setHTML(lyr === "sites" ? `<b>${p.name}</b><div style="color:var(--color-fg-2);text-transform:capitalize">${p.type}</div>` : `<b>Citizen report</b><div style="color:var(--color-fg-2)">${p.channel}</div>`).addTo(m);
       });
       m.on("mouseleave", lyr, () => { m.getCanvas().style.cursor = ""; pop.remove(); });
     }
@@ -267,7 +280,7 @@ export default function MapView({ selected, onSelect, className = "", compact = 
           {[["Critical", "#dc3c3d"], ["High", "#f18a59"], ["Medium", "#fbb315"], ["Low", "#0aac23"]].map(([l, c]) => (
             <span key={l} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: c }} />{l}</span>
           ))}
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-2 border-[#050a17] bg-cyan-400" />Report</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-2 border-ink-900 bg-cyan-400" />Report</span>
         </div>
         {!basemapOk && <div className="mt-1.5 text-amber-300">Street map unavailable - showing areas only</div>}
       </div>
