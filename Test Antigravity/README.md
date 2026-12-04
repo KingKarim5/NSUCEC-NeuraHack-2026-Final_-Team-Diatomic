@@ -1,0 +1,140 @@
+# NRW Command - Water Loss & Leak Prioritization Command Platform
+
+**NSUCEC NeuraHack 2026 Final · Team Diatomic**
+
+A decision-support platform for a city water utility control room. It ingests DMA meter data, pressure
+events, work orders and Bangla/English/Banglish citizen reports. Four intelligence roles feed **one fusion
+policy**, which ranks what to investigate, takes crew limits into account, says how confident it is,
+and goes into a safe degraded mode when feeds are late, missing or contradictory. Every case has a human
+owner and an audit trail. **The platform never dispatches a crew, changes a bill or operates a valve
+on its own.**
+
+![architecture](docs/architecture.png)
+
+| Requirement | Where |
+|---|---|
+| ≥2 ingest source types, schema validation, rejection + logging | `app/ingest.py` · UI *Ingest & Scenarios* · `rejections` table |
+| ≥3 intelligence roles + fusion | `app/roles/temporal.py`, `hydraulic.py`, `reports.py`, `impact.py` → `app/fusion.py` |
+| ≥2 risk pattern types with evidence | night-flow uplift, apparent-loss widening, billing artifact, demand surge, pressure drop, report cluster, aging WO, feed degraded |
+| Ranked queue with visible factors | UI queue (T/H/R/I factor bars) · `GET /api/queue` |
+| Confidence / `review_required` / degraded mode | fusion rules P1-P7 (`docs/ARCHITECTURE.md`) |
+| Case workflow + audit | `app/cases.py` · UI case panel · `GET /api/audit/export.csv` |
+| Deploy / observe / load test | `docker-compose.yml` · `/health` `/ready` `/metrics` · `scripts/loadtest.py` · `docs/LOADTEST.md` |
+| Data note, responsible design | `docs/DATA_NOTE.md`, `docs/RESPONSIBLE_DESIGN.md` |
+| Validation of roles | `scripts/validate.py` → `docs/VALIDATION.md` |
+| Demo script (B and C) | `docs/DEMO_SCRIPT.md` |
+
+---
+
+## 1. Run it
+
+### Option A - Docker (recommended, one command)
+Prerequisites: Docker Desktop (Windows/macOS) or Docker Engine + Compose v2.
+
+```bash
+docker compose up --build
+# with Prometheus (:9090) + Grafana (:3000, dashboard "NRW Command - operations"):
+docker compose --profile observability up --build
+```
+
+### Option B - Python, no Docker
+Prerequisites: Python 3.10-3.13 (CPU only, no GPU).
+
+```powershell
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -File run.ps1
+```
+```bash
+# Linux / macOS
+sh run.sh
+```
+Or manually: `pip install -r requirements.txt` then `uvicorn app.main:app --port 8000`.
+
+Open **http://localhost:8000**.
+
+### How the Data_Pack is loaded
+On start-up (`RESET_ON_START=1`, the default) the platform:
+1. loads `Data_Pack/samples/` in dependency order (dma_master → gazetteer → critical_sites → crews →
+   dma_metrics → citizen_reports → work_orders → pressure_events), validating every row against
+   `Data_Pack/schemas/`;
+2. generates the labelled 42-day synthetic baseline history (`docs/DATA_NOTE.md`);
+3. runs `samples/invalid_ingest.csv` through the same validator. All 6 rows are rejected and logged
+   (UI → *Ingest & Scenarios* → *Rejected rows*).
+
+Swap in another Data_Pack by setting `DATA_PACK_DIR`. Docker mounts `./Data_Pack` read-only.
+
+### Confirm health
+```bash
+curl http://localhost:8000/health     # liveness  -> {"status":"ok"}
+curl http://localhost:8000/ready      # readiness -> db, every role up/down, ingest status, degraded DMAs
+curl http://localhost:8000/metrics    # Prometheus metrics
+python -m app.cli health
+```
+
+### Replay scenarios
+UI → **Ingest & Scenarios** → *Apply* (A-E), *Replay B + C together*, *Reset to baseline*. Or:
+```bash
+python -m app.cli scenario B
+python -m app.cli scenario C
+python -m app.cli scenario BC        # B then C on the same baseline
+python -m app.cli reset
+curl -X POST http://localhost:8000/api/scenarios/C/apply
+```
+Arbitrary files can be ingested with `python -m app.cli ingest dma_metrics my.csv`, by
+`POST /api/ingest/{entity}` (CSV body, or JSON for `pressure_feed_status` / `work_order_update`), or
+through the UI upload form.
+
+### Tests, validation, load test
+```bash
+pytest -q                          # 24 tests: ingest, scenarios A-E, B+C, resilience, case workflow
+python scripts/validate.py         # offline validation of roles -> docs/validation_results.json
+python scripts/loadtest.py         # needs the server running -> docs/loadtest_results.json
+```
+
+## 2. Configuration (environment variables, no secrets in code)
+| Variable | Default | Meaning |
+|---|---|---|
+| `ADMIN_TOKEN` | empty | When set, `/api/admin/*` and scenario replay require header `X-Admin-Token` |
+| `RESET_ON_START` | `1` | Rebuild DB from the Data_Pack on start (reproducible demo) |
+| `DATA_PACK_DIR` | `./Data_Pack` | Data pack location |
+| `DB_PATH` | `./data/nrw.db` | SQLite file |
+| `LOG_LEVEL` | `INFO` | JSON logs to stdout + `logs/app.log` |
+| `HISTORY_SEED`, `HISTORY_DAYS` | `2026`, `42` | Synthetic history generator |
+
+Copy `.env.example` to `.env` to override these settings in Docker Compose.
+
+## 3. API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/queue` (`?fresh=1` forces recompute) | Ranked queue, factors, confidence, review flags, dispatch suggestions, crews, policy/model versions |
+| GET | `/api/dma/{dma_id}` | Full evidence: every role output, metric series, report clusters, case + audit, EN card, Bangla alert |
+| GET | `/api/map` | DMA centroids/polygons with rank, critical sites, geo-located reports |
+| GET/POST | `/api/cases`, `/api/cases/{id}`, `/api/cases/{id}/actions` | Case workflow (`assign`, `acknowledge`, `start`, `escalate`, `resolve`, `mark_false_positive`, `close`, `reopen`, `note`) |
+| GET | `/api/audit`, `/api/audit/export.csv` | Audit trail (cases + work orders) |
+| POST | `/api/ingest/{entity}` | Ingest a CSV/JSON file |
+| GET | `/api/ingest/rejections` | Rejected rows with reasons (PII-redacted) |
+| GET/POST | `/api/scenarios`, `/api/scenarios/{A..E or BC}/apply` | Scenario replay |
+| POST | `/api/admin/reset`, `/api/admin/faults` | Reset; fault injection for the resilience demo |
+| GET | `/health`, `/ready`, `/metrics`, `/api/status`, `/api/events` | Observability |
+
+Every response carries `X-Policy-Version` and `X-Response-Ms` headers.
+
+## 4. Project layout
+```
+app/
+  main.py          Starlette API, middleware (metrics, latency), static UI
+  engine.py        orchestration: context -> roles -> fusion -> dispatch -> explanations -> cases -> snapshot
+  ingest.py        schema-driven CSV/JSON ingest, rejection logging, WO merge
+  history.py       labelled synthetic baseline generator
+  roles/           temporal.py · hydraulic.py · reports.py · impact.py
+  fusion.py        fusion policy (P1-P7) + fallback ranker
+  dispatch.py      crew-capacity-constrained suggestions (no auto-dispatch)
+  explain.py       EN priority card + Bangla alert, templated from evidence fields
+  cases.py         case state machine + audit
+  db.py faults.py metrics.py logging_setup.py config.py util.py cli.py
+  static/          operator UI (vanilla JS, no CDN, works offline)
+scripts/           loadtest.py · validate.py
+tests/             pytest suite
+deploy/            prometheus.yml · grafana provisioning + dashboard
+docs/              ARCHITECTURE · DATA_NOTE · RESPONSIBLE_DESIGN · LOADTEST · VALIDATION · DEMO_SCRIPT
+```
