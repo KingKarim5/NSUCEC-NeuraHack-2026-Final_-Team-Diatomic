@@ -7,7 +7,6 @@ import { Card, CaseBadge, ModeBadge, SectionHeading, SeverityBadge, Skeleton } f
 export default function Scenarios() {
   const { scenarios, queue, cases, lastScenario, runScenario, resetBaseline, toast, t } = useData();
   const [busy, setBusy] = useState(null);
-  const [fresh, setFresh] = useState(true);
   const names = useMemo(() => Object.fromEntries((queue?.items || []).map((i) => [i.dma_id, i.name])), [queue]);
   const active = scenarios.filter((s) => s.applied).map((s) => s.id);
 
@@ -37,7 +36,7 @@ export default function Scenarios() {
   const run = async (id) => {
     setBusy(id);
     try {
-      const res = await runScenario(id, { fresh });
+      const res = await runScenario(id);
       toast({ kind: "info", title: `Scenario ${id.split("").join(" + ")} is running`, body: "See what changed below, or open any area to follow it." });
       return res;
     } catch (e) {
@@ -50,7 +49,7 @@ export default function Scenarios() {
     setBusy("reset");
     try {
       await resetBaseline();
-      toast({ kind: "info", title: "Back to the normal baseline", body: "All scenario data and case changes were cleared." });
+      toast({ kind: "info", title: "Back to the normal baseline", body: "Scenario data and case changes were cleared, and the data files were read again." });
     } catch (e) {
       toast({ kind: "error", title: "Could not reset", body: e.message });
     } finally {
@@ -72,15 +71,15 @@ export default function Scenarios() {
         </div>
       </SectionHeading>
 
-      <div className="glass mb-6 flex flex-wrap items-center justify-between gap-4 p-4 animate-float-in">
-        <p className="max-w-3xl text-sm text-fg-2">
+      <div className="glass mb-6 p-4 animate-float-in">
+        <p className="max-w-4xl text-sm text-fg-2">
           Each scenario feeds a burst of new data into the live system. Run one, then watch the queue, map and area
           pages react within seconds - exactly as they would in the control room. Nothing is dispatched automatically.
         </p>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-fg-2">
-          <input type="checkbox" checked={fresh} onChange={(e) => setFresh(e.target.checked)} className="accent-cyan-500" />
-          Start each run from the normal baseline
-        </label>
+        <p className="mt-2 max-w-4xl text-sm text-fg-3">
+          Scenario data stays in place and adds up across runs. Only <span className="font-semibold text-fg-2">Back to
+          normal baseline</span> clears it, and that also reloads the data files, so any edits to them show up.
+        </p>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">

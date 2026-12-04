@@ -8,7 +8,7 @@ services:
     environment:
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      RESET_ON_START: ${RESET_ON_START:-1}
+      RESET_ON_START: ${RESET_ON_START:-0}
       HISTORY_SEED: ${HISTORY_SEED:-2026}
       STADIA_API_KEY: ${STADIA_API_KEY:-}     # basemap key, read from .env (never committed)
     volumes:

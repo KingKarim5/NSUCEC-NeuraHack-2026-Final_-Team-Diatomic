@@ -93,7 +93,8 @@ vercel deploy --prod
 ```
 
 ### How the Data_Pack is loaded
-On start-up (`RESET_ON_START=1`, the default) the platform:
+On first start (empty database), and every time **Back to normal baseline** is pressed (UI, `/ops`,
+`python -m app.cli reset` or `POST /api/admin/reset`), the platform reads the CSV files from disk again:
 1. loads `Data_Pack/samples/` in dependency order (dma_master → gazetteer → critical_sites → crews →
    dma_metrics → citizen_reports → work_orders → pressure_events), validating every row against
    `Data_Pack/schemas/`;
@@ -102,6 +103,14 @@ On start-up (`RESET_ON_START=1`, the default) the platform:
    (UI → *Ingest & Scenarios* → *Rejected rows*).
 
 Swap in another Data_Pack by setting `DATA_PACK_DIR`. Docker mounts `./Data_Pack` read-only.
+
+**Editing the data locally.** The CSV/JSON files are the source of truth and can be edited:
+* files in `Data_Pack/scenarios/<scenario>/` are read fresh every time that scenario is run;
+* files in `Data_Pack/samples/` are loaded when the database is rebuilt, so press **Back to normal
+  baseline** after editing them.
+
+Data is kept across restarts (`RESET_ON_START=0`, the default): applied scenarios, cases and uploads stay
+until someone presses the reset button. Set `RESET_ON_START=1` to rebuild from the Data_Pack on every start.
 
 ### Running on a different data pack
 Nothing in the code refers to a specific DMA, crew, work order or date, so a new pack with the same
@@ -129,8 +138,9 @@ python -m app.cli health
 
 ### Replay scenarios
 UI → **Scenarios**: one card per scenario (what data arrives, what the system should do, which areas),
-*Run scenario* (starts from the normal baseline), a *What changed* table, and *Back to normal baseline*.
-A banner on every page shows which scenario is active. Or:
+*Run scenario*, a *What changed* table, and *Back to normal baseline*. A run adds its data on top of what
+is live, and scenarios add up across runs; nothing reverts until *Back to normal baseline* is pressed.
+A banner on every page shows which scenarios are active. Or:
 ```bash
 python -m app.cli scenario B
 python -m app.cli scenario C
@@ -156,7 +166,7 @@ python scripts/loadtest.py         # needs the server running -> docs/loadtest_r
 | Variable | Default | Meaning |
 |---|---|---|
 | `ADMIN_TOKEN` | empty | When set, `/api/admin/*` and scenario replay require header `X-Admin-Token` |
-| `RESET_ON_START` | `1` | Rebuild DB from the Data_Pack on start (reproducible demo) |
+| `RESET_ON_START` | `0` | `0`: keep data and applied scenarios across restarts (only the reset button rebuilds). `1`: rebuild from the Data_Pack on every start |
 | `DATA_PACK_DIR` | `./Data_Pack` | Data pack location |
 | `DB_PATH` | `./data/nrw.db` | SQLite file |
 | `LOG_LEVEL` | `INFO` | JSON logs to stdout + `logs/app.log` |

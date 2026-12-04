@@ -23,8 +23,10 @@ DATA_PACK_DIR = Path(os.getenv("DATA_PACK_DIR", BASE_DIR / "Data_Pack"))
 DB_PATH = os.getenv("DB_PATH", str(BASE_DIR / "data" / "nrw.db"))
 LOG_DIR = Path(os.getenv("LOG_DIR", BASE_DIR / "logs"))
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-# Rebuild the database from Data_Pack on every start (keeps demos reproducible).
-RESET_ON_START = os.getenv("RESET_ON_START", "1") == "1"
+# 0 (default): keep the database across restarts, so scenario data stays until the operator resets
+# (UI "Back to normal baseline" / POST /api/admin/reset, which reads the Data_Pack CSV files again).
+# An empty database is always built from the Data_Pack. 1 = rebuild from the Data_Pack on every start.
+RESET_ON_START = os.getenv("RESET_ON_START", "0") == "1"
 # Optional token protecting admin endpoints (reset, faults, scenario apply). Empty = open (local demo).
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
 HISTORY_SEED = int(os.getenv("HISTORY_SEED", "2026"))

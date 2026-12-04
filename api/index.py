@@ -2,7 +2,8 @@
 
 Vercel serves the built frontend (frontend/dist) from its CDN; this function answers /api/*,
 /health, /ops and /static/*. Only /tmp is writable on Vercel, so the SQLite database and logs live
-there. Each function instance rebuilds the demo database from Data_Pack when it starts.
+there. A new function instance starts with an empty /tmp, so it builds the database from Data_Pack;
+a warm instance keeps scenario data until the reset button is pressed.
 """
 import os
 import sys

@@ -2,9 +2,9 @@
 
 Start: https://nrw-command.vercel.app (or `docker compose up --build` → http://localhost:8000). On first
 visit, enter a name and role in *Who is on duty?*. If anything was clicked before the demo, open
-**Scenarios → Back to normal baseline**. Scenarios are run from the **Scenarios** page (each run starts
-from the baseline and shows a *What changed* table); in the steps below "Apply X" means *Run scenario* on
-card X. The technical console (fault injection, raw audit) is at **/ops**.
+**Scenarios → Back to normal baseline**. Scenarios are run from the **Scenarios** page (each run shows a
+*What changed* table); in the steps below "Apply X" means *Run scenario* on card X. Scenario data stays
+and adds up until reset, so press **Back to normal baseline** before each section to see the numbers below. The technical console (fault injection, raw audit) is at **/ops**.
 
 ## 0. Baseline (1 min): detect → explain → prioritize
 1. Queue: **#1 DMA-GUL-014**, priority about 77, confidence 0.84. Point at the T/H/R/I factor bars.

@@ -86,11 +86,10 @@ export function DataProvider({ children }) {
     return () => clearInterval(t);
   }, [poll]);
 
-  // Scenario replay: by default every run starts from the normal baseline, so the effect of one
-  // scenario is visible on its own. "BC" replays two scenarios together on the same baseline.
-  const runScenario = useCallback(async (sid, { fresh = true } = {}) => {
+  // Scenario replay: a run adds its data on top of whatever is live now, and it stays until someone
+  // presses "Back to normal baseline" (resetBaseline). Nothing reverts on its own. "BC" applies B then C.
+  const runScenario = useCallback(async (sid) => {
     const before = queue;
-    if (fresh) await api("/api/admin/reset", { method: "POST", body: {} });
     const res = await api(`/api/scenarios/${sid}/apply`, { method: "POST", body: {} });
     const runs = Array.isArray(res) ? res : [res];
     lastGen.current = null;
